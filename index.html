@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Radio</title>
+<style>
+:root{--hot:#FF2D95;--soft:#FC94AF;--ink:#2a0a18;--dim:#6e3a50}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px 16px;color:#fff;font:16px/1.5 system-ui,sans-serif;background:radial-gradient(ellipse at 50% 0%,#1b0d40 0%,#08031c 50%,#010006 100%) fixed #05030f}
+#space{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+main{width:100%;max-width:460px;text-align:center}
+h1{margin:0;font-size:2rem}
+.card{background:rgba(255,245,248,.92);color:var(--ink);border-radius:16px;padding:22px;margin-top:16px}
+#air{font-size:.8rem;letter-spacing:.15em;color:var(--dim)}
+#air.on{color:#c4006a;font-weight:700}
+#now{font-size:1.25rem;font-weight:700;margin:6px 0;overflow-wrap:anywhere}
+#say{color:var(--dim);min-height:3em}
+#go{width:112px;height:112px;border-radius:50%;border:0;background:var(--hot);cursor:pointer;display:inline-grid;place-items:center;margin:14px 0 4px}
+#go svg{width:44px;height:44px;fill:var(--ink)}
+#status{font-size:.9rem;color:var(--dim);min-height:1.5em}
+label{color:var(--dim);font-size:.9rem}
+input[type=range]{vertical-align:middle;accent-color:var(--hot)}
+</style>
+</head>
+<body>
+<canvas id="space" aria-hidden="true"></canvas>
+<main>
+  <h1 id="title">Radio</h1>
+  <div class="card">
+    <div id="air">OFF AIR</div>
+    <div id="now">Press the button to listen</div>
+    <div id="say"></div>
+    <button id="go" type="button" aria-label="Listen live"><svg viewBox="0 0 24 24"><path id="goicon" d="M8 5v14l11-7z"/></svg></button>
+    <div id="status" role="status"></div>
+    <div><label>Volume <input id="vol" type="range" min="0" max="100" value="90"></label></div>
+    <div><label><input id="djvoice" type="checkbox" checked> Read the DJ out loud</label></div>
+  </div>
+  <audio id="audio" playsinline></audio>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let actx = null, analyser = null;
+const player = {paused:true};       // the background reads this to decide when to pulse on its own
+const PEER_OPTS = window.PEER_OPTS || {};
+const [stationId, packed] = decodeURIComponent(location.hash.slice(1)).split('~');
+let relay = [];
+try { if (packed) relay = JSON.parse(decodeURIComponent(escape(atob(packed.replace(/-/g,'+').replace(/_/g,'/'))))); } catch {}
+const STUN = [{urls:'stun:stun.l.google.com:19302'}, {urls:'stun:global.stun.twilio.com:3478'}];
+function peerOpts(){ const o = {...PEER_OPTS}; if (!o.config) o.config = {iceServers:[...STUN, ...relay]}; return o; }
+const audio = $('audio');
+let peer = null, conn = null, tuned = false, retryTimer = 0, slowTimer = 0, streamSrc = null;
+const PLAY = 'M8 5v14l11-7z', STOP = 'M7 7h10v10H7z';
+const say = s => { $('status').textContent = s; };
+const sdp = s => s.replace(/a=fmtp:(\d+) ([^\r\n]*useinbandfec=1[^\r\n]*)/g,
+  (m, pt, rest) => /stereo=1/.test(rest) ? m : `a=fmtp:${pt} ${rest};stereo=1;sprop-stereo=1;maxaveragebitrate=128000`);
+
+/* the DJ, when the station uses a browser voice (those cannot be sent as sound) */
+const voiceScore = v => (v.lang.startsWith('en') ? 10 : 0) + (/natural|neural/i.test(v.name) ? 5 : /google|premium|enhanced/i.test(v.name) ? 3 : 0);
+function speak(text){
+  if (!window.speechSynthesis || !$('djvoice').checked) return;
+  speechSynthesis.cancel();
+  const v = speechSynthesis.getVoices().sort((a, b) => voiceScore(b) - voiceScore(a))[0];
+  for (const s of text.split(/(?<=[.!?…])\s+/)){
+    const u = new SpeechSynthesisUtterance(s);
+    if (v){ u.voice = v; u.lang = v.lang; }
+    u.volume = $('vol').value / 100; u.rate = .97 + Math.random()*.1;
+    speechSynthesis.speak(u);
+  }
+}
+function onData(m){
+  if (m.t === 'hello'){ $('title').textContent = m.name; document.title = m.name; }
+  else if (m.t === 'now'){
+    $('now').textContent = m.title === '…' ? 'The DJ is on the mic' : m.title;
+    $('title').textContent = m.name; document.title = m.name;
+  }
+  else if (m.t === 'cap') $('say').textContent = '🎙️ ' + m.text;
+  else if (m.t === 'speak') speak(m.text);
+  else if (m.t === 'full'){ say('The station is full right now. Try again in a few minutes.'); untune(); }
+  else if (m.t === 'off') offAir();
+}
+function attach(stream){
+  audio.srcObject = stream;
+  audio.volume = $('vol').value / 100;
+  audio.play().then(() => say('Listening live.')).catch(() => say('Press the button again to hear the radio.'));
+  try { if (streamSrc) streamSrc.disconnect(); streamSrc = actx.createMediaStreamSource(stream); streamSrc.connect(analyser); } catch {}
+  $('air').textContent = 'ON AIR'; $('air').className = 'on';
+}
+function connect(){
+  clearTimeout(retryTimer);
+  try { peer?.destroy(); } catch {}
+  if (!stationId) return say('This link does not name a station.');
+  say('Connecting…');
+  peer = new Peer(peerOpts());
+  clearTimeout(slowTimer);
+  slowTimer = setTimeout(() => { if (tuned && !audio.srcObject) say('Still connecting… If you are on mobile data or a different network, the station may need relay servers set up.'); }, 20000);
+  peer.on('call', call => { call.answer(undefined, {sdpTransform:sdp}); call.on('stream', attach); });
+  peer.on('open', () => {
+    conn = peer.connect(stationId, {reliable:true});
+    conn.on('open', () => say('Connected. Waiting for sound…'));
+    conn.on('data', onData);
+    conn.on('close', offAir);
+  });
+  peer.on('error', e => {
+    if (e.type === 'peer-unavailable') offAir();
+    else if (tuned){ say('Connection problem. Trying again…'); retryTimer = setTimeout(connect, 5000); }
+  });
+}
+function offAir(){
+  if (!tuned) return;
+  $('air').textContent = 'OFF AIR'; $('air').className = '';
+  $('now').textContent = 'The station is off air';
+  say('Waiting for the station to come back…');
+  clearTimeout(retryTimer); retryTimer = setTimeout(connect, 5000);
+}
+function untune(){
+  tuned = false; clearTimeout(retryTimer);
+  try { peer?.destroy(); } catch {} peer = null;
+  audio.pause(); audio.srcObject = null; window.speechSynthesis?.cancel();
+  $('goicon').setAttribute('d', PLAY); $('go').setAttribute('aria-label', 'Listen live');
+  $('air').textContent = 'OFF AIR'; $('air').className = '';
+}
+$('go').onclick = () => {
+  if (tuned){ untune(); say('Stopped.'); return; }
+  tuned = true;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    analyser = analyser || Object.assign(actx.createAnalyser(), {fftSize:512, smoothingTimeConstant:.72});
+    actx.resume();
+  } catch {}
+  try { speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch {} // wakes up speech on phones
+  $('goicon').setAttribute('d', STOP); $('go').setAttribute('aria-label', 'Stop listening');
+  connect();
+};
+$('vol').oninput = () => { audio.volume = $('vol').value / 100; };
+if (typeof Peer === 'undefined') say('Could not load the player. Check your internet connection and reload.');
+else if (!stationId) say('This link does not name a station.');
+
+(function(){
+  const cv = $('space'), c = cv.getContext('2d');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, dpr = 1, stars = [], planets = [], bars = [], shoot = null;
+  const data = new Uint8Array(256);
+  const rnd = (a,b) => a + Math.random()*(b-a);
+  function layout(){
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    cv.width = W*dpr; cv.height = H*dpr;
+    stars = Array.from({length: Math.round(W*H/5500)}, () => ({x:rnd(0,W), y:rnd(0,H), r:rnd(.4,1.8), p:rnd(0,6.28), s:rnd(.6,2.2), z:rnd(.2,1)}));
+    // x, y as fractions of the screen, r as a fraction of the shorter side
+    const m = Math.min(W,H);
+    planets = [
+      {x:.86, y:.2,  r:.11*m+30, a:'#fff0c8', b:'#ff9a4d', ring:true, tilt:-.35, bob:0},
+      {x:.1,  y:.72, r:.085*m+22, a:'#9a6bff', b:'#3b1d8f', bands:true, bob:1.7},
+      {x:.7,  y:.88, r:.035*m+10, a:'#fff2f6', b:'#c46a97', bob:3.1},
+      {x:.17, y:.2, r:.05*m+12, a:'#ffe0b0', b:'#ff8a3d', bob:4.4},
+      {x:.5,  y:.5,  r:.02*m+5, a:'#ffffff', b:'#d98bb0', bob:5.2}];
+    const n = Math.max(14, Math.floor(H/16));
+    bars = Array.from({length:n}, () => 0);
+  }
+  addEventListener('resize', layout); layout();
+
+  function disc(x, y, r, a, b){
+    const g = c.createRadialGradient(x - r*.4, y - r*.4, r*.1, x, y, r);
+    g.addColorStop(0, a); g.addColorStop(1, b);
+    c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fill();
+  }
+  function planet(P, t){
+    const x = P.x*W, y = P.y*H + (calm ? 0 : Math.sin(t*.0003 + P.bob)*8), r = P.r;
+    c.save();
+    if (P.ring){
+      c.save(); c.translate(x,y); c.rotate(P.tilt); c.scale(1,.28);
+      c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = r*.16; c.beginPath(); c.arc(0,0,r*1.7,0,6.2832); c.stroke();
+      c.strokeStyle = 'rgba(255,220,240,.35)'; c.lineWidth = r*.08; c.beginPath(); c.arc(0,0,r*2.05,0,6.2832); c.stroke();
+      c.restore();
+    }
+    disc(x, y, r, P.a, P.b);
+    if (P.bands){
+      c.save(); c.beginPath(); c.arc(x,y,r,0,6.2832); c.clip();
+      c.fillStyle = 'rgba(255,255,255,.14)';
+      for (let i=-2;i<=2;i++) c.fillRect(x-r, y + i*r*.36 - r*.07, r*2, r*.13);
+      c.restore();
+    }
+    // night side
+    c.save(); c.beginPath(); c.arc(x,y,r,0,6.2832); c.clip();
+    const sh = c.createRadialGradient(x - r*.6, y - r*.6, r*.9, x + r*.3, y + r*.3, r*1.5);
+    sh.addColorStop(0, 'rgba(60,0,80,0)'); sh.addColorStop(1, 'rgba(60,0,80,.32)');
+    c.fillStyle = sh; c.fillRect(x-r, y-r, r*2, r*2);
+    c.restore();
+    if (P.ring){ // front half of the ring
+      c.save(); c.translate(x,y); c.rotate(P.tilt); c.scale(1,.28);
+      c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = r*.16; c.beginPath(); c.arc(0,0,r*1.7,0,3.1416); c.stroke();
+      c.restore();
+    }
+    c.restore();
+  }
+
+  function levels(t){
+    let sum = 0;
+    const live = analyser && actx && actx.state === 'running';
+    if (live){ analyser.getByteFrequencyData(data); for (let i=0;i<data.length;i++) sum += data[i]; }
+    const talking = $('air').className === 'on' && player.paused;
+    const fake = !(sum > 600) && talking; // browser voices cannot be analysed, so fake a gentle pulse
+    const n = bars.length;
+    for (let i=0;i<n;i++){
+      let v = 0;
+      if (sum > 600){
+        // bottom bars are the bass, top bars the treble, spread on a curve
+        const f = 1 - i/(n-1);
+        const bin = Math.min(200, Math.floor(1 + Math.pow(f, 1.8)*190));
+        v = Math.pow(data[bin]/255, 1.25)*(.8 + f*.5);
+      } else if (fake){
+        const env = .5 + .5*Math.sin(t*.011 + Math.sin(t*.003)*3);
+        v = env*(.1 + .35*Math.abs(Math.sin(t*.004 + i*.9)))*Math.random()*1.4;
+      }
+      bars[i] += (v - bars[i]) * (v > bars[i] ? .6 : .12);
+    }
+  }
+
+  function frame(t){
+    c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,W,H);
+    // stars
+    for (const s of stars){
+      if (!calm){ s.y += s.z*.06; if (s.y > H+2){ s.y = -2; s.x = rnd(0,W); } }
+      const a = calm ? .8 : .45 + .55*Math.abs(Math.sin(t*.001*s.s + s.p));
+      c.globalAlpha = a; c.fillStyle = '#fff';
+      c.beginPath(); c.arc(s.x, s.y, s.r, 0, 6.2832); c.fill();
+      if (s.r > 1.5){ c.globalAlpha = a*.4; c.fillRect(s.x-s.r*3, s.y-.4, s.r*6, .8); c.fillRect(s.x-.4, s.y-s.r*3, .8, s.r*6); }
+    }
+    // shooting star
+    if (!calm){
+      if (!shoot && Math.random() < .003) shoot = {x:rnd(0,W*.8), y:rnd(0,H*.4), l:0};
+      if (shoot){
+        shoot.l += 14; const dx = shoot.l, dy = shoot.l*.45;
+        c.globalAlpha = Math.max(0, 1 - shoot.l/260);
+        c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath();
+        c.moveTo(shoot.x + dx, shoot.y + dy); c.lineTo(shoot.x + dx - 90, shoot.y + dy - 40); c.stroke();
+        if (shoot.l > 260) shoot = null;
+      }
+    }
+    c.globalAlpha = 1;
+    for (const P of planets) planet(P, t);
+    // equalizer: one column of bars on each side, growing inward from the screen edge
+    levels(t);
+    const n = bars.length, gap = 4, bh = (H - gap*(n+1))/n;
+    const maxW = Math.max(70, Math.min(340, (W - 640)/2 - 10));
+    c.shadowColor = '#fff'; c.shadowBlur = 12;
+    for (let i=0;i<n;i++){
+      const w = 6 + bars[i]*maxW, y = gap + i*(bh+gap);
+      for (const side of [0,1]){
+        const x0 = side ? W : 0, x1 = side ? W - w : w;
+        const g = c.createLinearGradient(x0, 0, x1, 0);
+        g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(1, 'rgba(255,45,149,.9)');
+        c.fillStyle = g;
+        c.beginPath(); c.roundRect(Math.min(x0,x1), y, w, bh, bh/2); c.fill();
+      }
+    }
+    c.shadowBlur = 0;
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
