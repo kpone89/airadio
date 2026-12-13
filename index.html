@@ -248,6 +248,15 @@ main{width:min(100%,480px);margin:0 auto;text-align:center;padding:0 0 20px}
 .menu-drawer{position:absolute;z-index:9;top:54px;left:12px;width:180px;padding:9px;border:1px solid #16e8ff77;border-radius:12px;background:#080d20f5;box-shadow:0 0 22px #16e8ff44}
 .menu-drawer button{display:block;width:100%;text-align:left;padding:10px;border:0;border-bottom:1px solid #ffffff12;background:transparent;color:#fff}
 .feature-panel{position:absolute;z-index:8;left:10px;right:10px;bottom:10px;padding:18px;border:1px solid #16e8ff;border-radius:14px;background:#080d20f5;color:#fff;box-shadow:0 0 24px #16e8ff44}
+.schedule-live{display:flex;align-items:center;gap:9px;margin:12px 0 5px;font-size:19px;font-weight:800;color:#fff}
+.schedule-live-dot{width:9px;height:9px;border-radius:50%;background:#32f59a;box-shadow:0 0 12px #32f59a;flex:none}
+.schedule-current-time{margin:0 0 7px;color:#16e8ff;font-size:13px;font-weight:700}
+#nextProgrammeInfo{display:block;color:#b9c5df;margin-bottom:12px}
+.schedule-list{display:grid;gap:7px;margin-top:12px}
+.schedule-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px;border:1px solid #ffffff16;border-radius:9px;background:#ffffff08;font-size:12px;color:#dce7ff}
+.schedule-row.active{border-color:#16e8ff88;background:#16e8ff16;color:#fff;box-shadow:inset 0 0 12px #16e8ff12}
+.schedule-row time{color:#16e8ff;font-weight:800;white-space:nowrap}
+
 @media(max-width:390px){.hero-art{height:300px}.listener-card{padding-left:11px;padding-right:11px}.hero-logo{left:23%}.listener-info-strip{gap:4px}.info-tile{padding:8px 3px}.listener-nav{margin-left:5px;margin-right:5px;gap:5px}}
 @media(min-width:700px){main{width:480px}.listener-card{min-height:610px}}
 @media(prefers-reduced-motion:reduce){body:before{animation:none}}
@@ -363,6 +372,82 @@ body{isolation:isolate}
 #space{position:fixed!important;inset:0!important;z-index:0!important;display:block!important;pointer-events:none!important}
 main{position:relative;z-index:1!important}
 .listener-card{position:relative;z-index:1}
+
+/* AFTER 8 — 20 listener-selectable player themes. Page-wide cosmic background is untouched. */
+.theme-menu-title{padding:5px 9px 9px;color:#eaf1ff;font-size:10px;font-weight:950;letter-spacing:.16em}
+.theme-picker-label{display:block;padding:0 9px 5px;color:#9eacd0;font-size:8px;font-weight:900;letter-spacing:.12em}
+.theme-picker{display:block;width:100%;padding:10px 11px;margin:0 0 9px;border:1px solid #16e8ff66;border-radius:9px;background:#080d20;color:#fff;font:800 11px Inter,system-ui,sans-serif;outline:none}
+.theme-picker:focus{border-color:#d7ff19;box-shadow:0 0 0 2px #d7ff1933}
+.theme-picker option{background:#080d20;color:#fff}
+.theme-preview{height:27px;margin:0 8px 8px;border-radius:7px;display:flex;gap:4px;align-items:center;padding:5px;background:linear-gradient(90deg,var(--theme-a,#16e8ff),var(--theme-b,#a43bff),var(--theme-c,#d7ff19));box-shadow:0 0 13px color-mix(in srgb,var(--theme-a,#16e8ff) 35%,transparent)}
+.theme-preview span{height:7px;flex:1;border-radius:5px;background:#ffffffb8}
+.theme-cover-layer{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.95;background:
+ radial-gradient(ellipse at 50% 80%,var(--theme-a,#16e8ff)55,transparent 56%),
+ radial-gradient(ellipse at 50% 80%,transparent 0 30%,var(--theme-b,#a43bff) 31%,transparent 32%),
+ linear-gradient(135deg,var(--theme-c,#d7ff19) 0%,transparent 45%)}
+.hero-art>*:not(.theme-cover-layer){z-index:1}
+.hero-art{border-bottom:1px solid color-mix(in srgb,var(--theme-a,#16e8ff) 60%,transparent)}
+.hero-statue{filter:drop-shadow(0 0 18px var(--theme-b,#a43bff))}
+.statue-head{background:radial-gradient(circle at 30% 20%,#fff,var(--theme-a,#16e8ff) 35%,var(--theme-b,#241064) 75%)}
+.statue-neck{background:linear-gradient(90deg,var(--theme-b,#0d1d5b),var(--theme-a,#27b4d7),var(--theme-c,#27105e))}
+.statue-body{background:linear-gradient(115deg,#090b2b 4%,var(--theme-a,#193e9a) 35%,var(--theme-b,#9a31d4) 58%,#07091f 88%)}
+.statue-glasses{border-color:var(--theme-c,#ff37e7);background:linear-gradient(90deg,color-mix(in srgb,var(--theme-c,#ff36d5) 35%,transparent),color-mix(in srgb,var(--theme-a,#05eaff) 40%,transparent));box-shadow:0 0 12px var(--theme-c,#ff36d5)}
+.hero-architecture{border-left-color:var(--theme-c,#ff37ed);filter:drop-shadow(0 0 10px var(--theme-c,#ff36d5))}
+.hero-architecture:before{background:var(--theme-a,#18eaff);box-shadow:0 0 14px var(--theme-a,#16e8ff)}
+.hero-architecture:after{background:var(--theme-b,#a43bff)}
+.hero-eq span{background:linear-gradient(0deg,var(--theme-b,#a43bff),var(--theme-a,#16e8ff) 55%,var(--theme-c,#d7ff19));box-shadow:0 0 8px var(--theme-a,#16e8ff)}
+.genre-display strong{color:var(--theme-c,#d7ff19);text-shadow:0 0 12px color-mix(in srgb,var(--theme-c,#d7ff19) 45%,transparent)}
+#go{border-color:var(--theme-c,#eaff4b);box-shadow:0 0 0 5px color-mix(in srgb,var(--theme-c,#d7ff19) 10%,transparent),0 0 20px color-mix(in srgb,var(--theme-c,#d7ff19) 65%,transparent),0 0 38px color-mix(in srgb,var(--theme-a,#16e8ff) 40%,transparent),0 9px 26px #0009}
+#go:focus-visible,.menu-button:focus-visible{outline:2px solid var(--theme-a,#16e8ff);outline-offset:4px}
+.info-tile{border-color:color-mix(in srgb,var(--theme-b,#6b5ba7) 75%,transparent);box-shadow:0 0 12px color-mix(in srgb,var(--theme-b,#6b40ff) 22%,transparent)}
+.live-tile strong{color:var(--theme-c,#d7ff19)}
+.listener-card{border-color:color-mix(in srgb,var(--theme-b,#814bff) 75%,#ffffff22);box-shadow:0 0 0 1px color-mix(in srgb,var(--theme-a,#16e8ff) 26%,transparent),0 0 18px color-mix(in srgb,var(--theme-b,#ff36d5) 35%,transparent),0 0 42px color-mix(in srgb,var(--theme-b,#6529ff) 25%,transparent),inset 0 0 28px color-mix(in srgb,var(--theme-a,#16e8ff) 7%,transparent)}
+.listener-nav button{border-color:color-mix(in srgb,var(--theme-b,#6256a3) 70%,transparent)}
+.social-row a,.social-row .social-about,.social-row .social-schedule{box-shadow:0 0 10px color-mix(in srgb,var(--theme-a,#16e8ff) 18%,transparent)}
+/* Distinct cover compositions for all 20 themes */
+#listenerTheme option{padding:5px}
+.listener-card[data-theme="electric"]{--theme-a:#16e8ff;--theme-b:#a43bff;--theme-c:#d7ff19}
+.listener-card[data-theme="miami"]{--theme-a:#31e6ff;--theme-b:#ff4fc8;--theme-c:#ffd166}
+.listener-card[data-theme="cyber"]{--theme-a:#00ff9c;--theme-b:#6b35ff;--theme-c:#ffea00}
+.listener-card[data-theme="aurora"]{--theme-a:#62ffd1;--theme-b:#4867ff;--theme-c:#d6fffc}
+.listener-card[data-theme="sunset"]{--theme-a:#ff9b54;--theme-b:#f02d78;--theme-c:#ffe17a}
+.listener-card[data-theme="arctic"]{--theme-a:#9cecff;--theme-b:#397bff;--theme-c:#f3ffff}
+.listener-card[data-theme="tokyo"]{--theme-a:#ff3d8d;--theme-b:#743cff;--theme-c:#45f4ff}
+.listener-card[data-theme="gold"]{--theme-a:#f5c66b;--theme-b:#9b5b28;--theme-c:#fff0b0}
+.listener-card[data-theme="ocean"]{--theme-a:#00c8d7;--theme-b:#0756a5;--theme-c:#8bfff0}
+.listener-card[data-theme="emerald"]{--theme-a:#36e28b;--theme-b:#087c66;--theme-c:#d2ff74}
+.listener-card[data-theme="crimson"]{--theme-a:#ff526b;--theme-b:#8c123d;--theme-c:#ffb1a1}
+.listener-card[data-theme="ultraviolet"]{--theme-a:#b26bff;--theme-b:#4c1ca8;--theme-c:#f0aaff}
+.listener-card[data-theme="synthwave"]{--theme-a:#ff4bd8;--theme-b:#5c36ff;--theme-c:#ffcf4b}
+.listener-card[data-theme="mono"]{--theme-a:#dce5f2;--theme-b:#69778d;--theme-c:#ffffff}
+.listener-card[data-theme="rosegold"]{--theme-a:#f3a6a6;--theme-b:#a65d79;--theme-c:#ffe1ca}
+.listener-card[data-theme="matrix"]{--theme-a:#54ff66;--theme-b:#08752d;--theme-c:#caff5a}
+.listener-card[data-theme="solar"]{--theme-a:#ffdb45;--theme-b:#f05b25;--theme-c:#fff4a8}
+.listener-card[data-theme="nebula"]{--theme-a:#8e72ff;--theme-b:#ed4ed8;--theme-c:#68eaff}
+.listener-card[data-theme="tropical"]{--theme-a:#20e6bd;--theme-b:#008b9b;--theme-c:#ffdf62}
+.listener-card[data-theme="midnight"]{--theme-a:#719cff;--theme-b:#263d92;--theme-c:#b4d4ff}
+
+.listener-card[data-theme="electric"] .theme-cover-layer{background:radial-gradient(ellipse at 28% 42%,#16e8ff66,transparent 38%),radial-gradient(ellipse at 82% 52%,#a43bff88,transparent 42%),repeating-linear-gradient(130deg,transparent 0 24px,#16e8ff18 25px 26px)}
+.listener-card[data-theme="miami"] .theme-cover-layer{background:linear-gradient(180deg,#14113b00 35%,#ff4fc866),radial-gradient(ellipse at 50% 82%,#ffcf6a 0 12%,transparent 13%),repeating-linear-gradient(0deg,transparent 0 17px,#31e6ff33 18px 19px)}
+.listener-card[data-theme="cyber"] .theme-cover-layer{background:linear-gradient(90deg,#00ff9c22 1px,transparent 1px),linear-gradient(#00ff9c22 1px,transparent 1px),radial-gradient(circle at 50% 50%,#6b35ff99,transparent 48%);background-size:22px 22px,22px 22px,auto}
+.listener-card[data-theme="aurora"] .theme-cover-layer{background:radial-gradient(ellipse at 15% 30%,#62ffd188,transparent 35%),radial-gradient(ellipse at 75% 22%,#4867ff99,transparent 38%),linear-gradient(160deg,transparent 35%,#d6fffc22)}
+.listener-card[data-theme="sunset"] .theme-cover-layer{background:radial-gradient(ellipse at 50% 75%,#ffe17a 0 8%,#ff9b54 9% 17%,transparent 18%),linear-gradient(180deg,#f02d7844,#1b0c2b)}
+.listener-card[data-theme="arctic"] .theme-cover-layer{background:radial-gradient(circle at 50% 45%,#f3ffff66,transparent 17%),linear-gradient(135deg,#9cecff55,transparent 45%),repeating-linear-gradient(125deg,transparent 0 30px,#ffffff20 31px 32px)}
+.listener-card[data-theme="tokyo"] .theme-cover-layer{background:linear-gradient(90deg,transparent 15%,#ff3d8d44 16% 18%,transparent 19% 75%,#45f4ff55 76% 78%,transparent 79%),linear-gradient(180deg,transparent 45%,#743cffaa)}
+.listener-card[data-theme="gold"] .theme-cover-layer{background:radial-gradient(ellipse at 50% 55%,#fff0b066,transparent 32%),repeating-radial-gradient(ellipse at 50% 55%,transparent 0 20px,#f5c66b22 21px 22px),linear-gradient(135deg,#9b5b2855,transparent)}
+.listener-card[data-theme="ocean"] .theme-cover-layer{background:repeating-radial-gradient(ellipse at 50% 100%,transparent 0 16px,#00c8d744 17px 19px),linear-gradient(180deg,#0756a555,transparent)}
+.listener-card[data-theme="emerald"] .theme-cover-layer{background:radial-gradient(ellipse at 50% 70%,#36e28b66,transparent 30%),repeating-linear-gradient(145deg,transparent 0 28px,#d2ff7422 29px 30px)}
+.listener-card[data-theme="crimson"] .theme-cover-layer{background:radial-gradient(ellipse at 50% 50%,#ff526b66,transparent 30%),linear-gradient(125deg,transparent 40%,#8c123d99)}
+.listener-card[data-theme="ultraviolet"] .theme-cover-layer{background:radial-gradient(circle at 50% 45%,#f0aaff55,transparent 20%),repeating-radial-gradient(ellipse at 50% 50%,transparent 0 22px,#b26bff22 23px 24px)}
+.listener-card[data-theme="synthwave"] .theme-cover-layer{background:linear-gradient(180deg,transparent 45%,#ff4bd855),repeating-linear-gradient(0deg,transparent 0 18px,#5c36ff33 19px 20px)}
+.listener-card[data-theme="mono"] .theme-cover-layer{background:linear-gradient(135deg,#ffffff33,transparent 45%),repeating-linear-gradient(45deg,transparent 0 22px,#dce5f222 23px 24px)}
+.listener-card[data-theme="rosegold"] .theme-cover-layer{background:radial-gradient(ellipse at 50% 65%,#ffe1ca66,transparent 35%),linear-gradient(145deg,#a65d7944,transparent 60%)}
+.listener-card[data-theme="matrix"] .theme-cover-layer{background:repeating-linear-gradient(90deg,transparent 0 12px,#54ff6622 13px 14px),radial-gradient(ellipse at 50% 45%,#08752d99,transparent 55%)}
+.listener-card[data-theme="solar"] .theme-cover-layer{background:radial-gradient(circle at 50% 55%,#fff4a8 0 7%,#ffdb45 8% 15%,transparent 16%),linear-gradient(135deg,#f05b2566,transparent 65%)}
+.listener-card[data-theme="nebula"] .theme-cover-layer{background:radial-gradient(ellipse at 20% 38%,#8e72ff88,transparent 35%),radial-gradient(ellipse at 78% 55%,#ed4ed888,transparent 38%),radial-gradient(circle at 55% 20%,#68eaff55,transparent 25%)}
+.listener-card[data-theme="tropical"] .theme-cover-layer{background:radial-gradient(ellipse at 50% 80%,#20e6bd66,transparent 30%),linear-gradient(130deg,#008b9b66,transparent 55%),radial-gradient(circle at 80% 20%,#ffdf6244,transparent 25%)}
+.listener-card[data-theme="midnight"] .theme-cover-layer{background:radial-gradient(ellipse at 50% 30%,#719cff66,transparent 36%),linear-gradient(180deg,#263d9277,transparent 65%),repeating-linear-gradient(135deg,transparent 0 32px,#b4d4ff18 33px 34px)}
+
 </style>
 
 </head>
@@ -374,18 +459,19 @@ main{position:relative;z-index:1!important}
   <header class="listener-header">
     <div class="live-pill hero-live"><i></i><span id="air">ИЗВЪН ЕФИР</span></div>
     <button class="menu-button" id="menuButton" type="button" aria-label="Open menu">☰</button>
-    <div class="brand-copy"><div class="eyebrow">LIVE RADIO</div><h1 id="title">AFTER 8</h1></div>
+    <div class="brand-copy"><div class="eyebrow" id="headerEyebrow">LIVE RADIO</div><h1 id="title">AFTER 8</h1></div>
     <div class="header-tools">
-      <label class="language-picker" aria-label="Select language">
+      <label class="language-picker" id="languagePicker" aria-label="Select language">
         <span aria-hidden="true">◎</span>
         <select id="languageSelect" aria-label="Language"></select>
       </label>
     </div>
   </header>
     <div class="hero-art" aria-hidden="true">
+      <div class="theme-cover-layer" aria-hidden="true"></div>
       <div class="hero-statue"><div class="statue-head"></div><div class="statue-neck"></div><div class="statue-body"></div><div class="statue-glasses"></div></div>
       <div class="hero-architecture"></div>
-      <div class="hero-logo"><span>After</span><b>8</b><small>LIVE RADIO</small></div>
+      <div class="hero-logo"><span>After</span><b>8</b><small id="heroLiveLabel">LIVE RADIO</small></div>
 
       <div class="hero-eq" id="heroEq" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
       <div class="genre-display"><span class="genre-dash"></span><strong id="genre">TECHNO / ELECTRONIC</strong><span class="genre-dash"></span></div>
@@ -393,7 +479,7 @@ main{position:relative;z-index:1!important}
     <div class="listener-info-strip">
       <div class="info-tile"><span class="info-kicker" id="localClockLabel">LOCAL TIME</span><strong id="localClock">--:--</strong><small id="localDate">LOCAL TIME</small></div>
       <div class="info-tile weather-tile"><span class="info-kicker" id="weatherLabel">LOCAL WEATHER</span><strong id="localWeather">Разреши локация</strong><small id="weatherPlace">за времето във твоя район</small></div>
-      <div class="info-tile live-tile"><span class="info-kicker">STATUS</span><strong>◉ LIVE</strong><small>24/7</small></div>
+      <div class="info-tile live-tile"><span class="info-kicker" id="liveStatusLabel">STATUS</span><strong id="liveTileText">◉ LIVE</strong><small id="worldTileText">24/7</small></div>
     </div>
     <div class="volume-row">
       <span class="volume-icon">◖))</span>
@@ -406,7 +492,7 @@ main{position:relative;z-index:1!important}
     <div id="status" role="status">Готово за свързване</div>
     <div class="social-row" aria-label="After 8 social media">
       <!-- Replace the # links with the official After 8 profile URLs when ready. -->
-      <button type="button" data-panel="schedule" aria-label="Schedule" title="Schedule" class="social-schedule">▦</button>
+      <button type="button" data-panel="schedule" id="socialSchedule" aria-label="Schedule" title="Schedule" class="social-schedule">▦</button>
       <a href="#" aria-label="Instagram" title="Instagram" class="social-instagram">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.8" r="1.2" fill="currentColor"/></svg>
       </a>
@@ -419,17 +505,21 @@ main{position:relative;z-index:1!important}
       <a href="#" aria-label="YouTube" title="YouTube" class="social-youtube">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23 7.1a3 3 0 0 0-2.1-2.1C19 4.5 12 4.5 12 4.5s-7 0-8.9.5A3 3 0 0 0 1 7.1 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.9 3 3 0 0 0 3.1 19c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.9 31 31 0 0 0-.5-4.9ZM9.8 15.5v-7l6 3.5z"/></svg>
       </a>
-      <button type="button" data-panel="about" aria-label="About After 8" title="About After 8" class="social-about">ⓘ</button>
+      <button type="button" data-panel="about" id="socialAbout" aria-label="About After 8" title="About After 8" class="social-about">ⓘ</button>
     </div>
     <div class="listener-settings">
       <label class="voice-toggle"><input id="djvoice" type="checkbox" checked><span class="toggle-ui"></span><span id="djLabel">DJ глас</span></label>
     </div>
     <div class="menu-drawer" id="menuDrawer" hidden>
-      <button type="button" data-panel="share">↗ Share radio</button>
+      <div class="theme-menu-title">ИЗБЕРИ ВИЗИЯ</div>
+      <label class="theme-picker-label" for="listenerTheme">ТЕМА НА ПЛЕЙЪРА</label>
+      <select id="listenerTheme" class="theme-picker" aria-label="Избери тема на плейъра"></select>
+      <div class="theme-preview" id="themePreview" aria-hidden="true"><span></span><span></span><span></span></div>
+      <button type="button" data-panel="share" id="shareRadioButton">↗ Share radio</button>
     </div>
     <div class="feature-panel" id="featurePanel" hidden></div>
   </section>
-  <footer class="listener-footer"><span>AFTER 8 · FEEL THE NIGHT</span><span>LIVE RADIO EXPERIENCE</span></footer>
+  <footer class="listener-footer"><span id="footerOne">AFTER 8 · FEEL THE NIGHT</span><span id="footerTwo">LIVE RADIO EXPERIENCE</span></footer>
   <audio id="audio" playsinline></audio>
   <button id="installApp" type="button">Инсталирай After 8</button><p id="installHelp">Слушай After 8 на живо. Необходима е интернет връзка и активно излъчване.</p>
 </main>
@@ -441,14 +531,7 @@ const LANGS = [
  ['bg','Български'],['en','English'],['de','Deutsch'],['es','Español'],['fr','Français'],
  ['it','Italiano'],['pt','Português'],['nl','Nederlands'],['pl','Polski'],['ru','Русский'],
  ['uk','Українська'],['tr','Türkçe'],['ar','العربية'],['zh','中文'],['ja','日本語'],
- ['ko','한국어'],['hi','हिन्दी'],['bn','বাংলা'],['ur','اردو'],['id','Bahasa Indonesia'],
- ['ms','Bahasa Melayu'],['th','ไทย'],['vi','Tiếng Việt'],['sv','Svenska'],['no','Norsk'],
- ['da','Dansk'],['fi','Suomi'],['el','Ελληνικά'],['cs','Čeština'],['sk','Slovenčina'],
- ['hu','Magyar'],['ro','Română'],['sr','Српски'],['hr','Hrvatski'],['sl','Slovenščina'],
- ['he','עברית'],['fa','فارسی'],['sw','Kiswahili'],['fil','Filipino'],['ca','Català'],
- ['et','Eesti'],['lv','Latviešu'],['lt','Lietuvių'],['is','Íslenska'],['ga','Gaeilge'],
- ['af','Afrikaans'],['am','አማርኛ'],['ne','नेपाली'],['ta','தமிழ்'],['te','తెలుగు'],
- ['uz','O‘zbek'],['kk','Қазақша'],['az','Azərbaycanca'],['ka','ქართული'],['hy','Հայերեն']
+ ['ko','한국어'],['hi','हिन्दी']
 ];
 const I18N = {
  bg:{air:'ИЗВЪН ЕФИР',onAir:'В ЕФИР',local:'МЕСТНО ВРЕМЕ',weather:'МЕСТНО ВРЕМЕ',allow:'Разреши локация',weatherHint:'за времето във твоя район',now:'В МОМЕНТА СВИРИ',genre:'ТЕКУЩ МУЗИКАЛЕН СТИЛ',rotation:'МУЗИКАЛНА СЕЛЕКЦИЯ НА ЖИВО',live:'РАДИО НА ЖИВО',world:'24/7 · ПО ЦЕЛИЯ СВЯТ',frequency:'FREQUENCY',tune:'СВЪРЖИ СЕ',volume:'СИЛА НА ЗВУКА',dj:'DJ глас',footer1:'ДОБРА МУЗИКА. ДОБРА ЧЕСТОТА.',footer2:'ВКЛЮЧИ СЕ В НОЩТА.',ready:'Готово за свързване',connecting:'Свързване…',connected:'Свързано. Изчакване на звук…',playing:'Слушаш на живо.',retry:'Натисни отново бутона, за да чуеш радиото.',stopped:'Спряно.',off:'Радиото в момента не излъчва',wait:'Изчакване радиото да се върне…',denied:'Локацията е изключена',noWeather:'Няма данни',location:'Твоето местоположение',date:'МЕСТНО ВРЕМЕ'},
@@ -469,37 +552,66 @@ const I18N = {
  ko:{air:'방송 종료',onAir:'방송 중',local:'현지 시간',weather:'현지 날씨',allow:'위치 허용',weatherHint:'내 주변 날씨',now:'현재 재생 중',genre:'현재 음악 장르',rotation:'라이브 음악 셀렉션',live:'라이브 라디오',world:'24시간 · 전 세계',frequency:'FREQUENCY',tune:'듣기',volume:'볼륨',dj:'DJ 음성',footer1:'좋은 음악. 좋은 주파수.',footer2:'밤을 즐기는 사람들을 위해.',ready:'연결 준비 완료',connecting:'연결 중…',connected:'연결됨. 오디오 대기 중…',playing:'실시간 방송을 듣고 있습니다.',retry:'다시 눌러 라디오를 들으세요.',stopped:'중지됨.',off:'현재 방송 중이 아닙니다',wait:'방송 재개 대기 중…',denied:'위치가 비활성화됨',noWeather:'데이터 없음',location:'현재 위치',date:'현지 시간'},
  hi:{air:'प्रसारण बंद',onAir:'लाइव',local:'स्थानीय समय',weather:'स्थानीय मौसम',allow:'स्थान की अनुमति दें',weatherHint:'आपके पास का मौसम',now:'अभी चल रहा है',genre:'वर्तमान संगीत शैली',rotation:'लाइव संगीत चयन',live:'लाइव रेडियो',world:'24/7 · दुनिया भर में',frequency:'FREQUENCY',tune:'सुनें',volume:'आवाज़',dj:'डीजे की आवाज़',footer1:'अच्छा संगीत। अच्छी फ़्रीक्वेंसी।',footer2:'रात के शौकीनों के लिए।',ready:'कनेक्ट करने के लिए तैयार',connecting:'कनेक्ट हो रहा है…',connected:'कनेक्ट हो गया। ऑडियो की प्रतीक्षा…',playing:'आप लाइव सुन रहे हैं।',retry:'रेडियो सुनने के लिए फिर दबाएँ।',stopped:'रुक गया।',off:'रेडियो अभी प्रसारित नहीं हो रहा',wait:'रेडियो के लौटने की प्रतीक्षा…',denied:'स्थान बंद है',noWeather:'कोई डेटा नहीं',location:'आपका स्थान',date:'स्थानीय समय'}
 };
+const UI_TEXT = {
+ bg:{schedule:'РАЗПИСАНИЕ',nowOnAir:'СЕГА В ЕФИРА',next:'Следва:',timezone:'Часова зона: София',now:'СЕГА',aboutTitle:'ЗА AFTER 8',aboutText:'After 8 е радио проект, създаден с любов към електронната музика и нощната клубна култура.',creators:'Създателите',creatorText:'Информацията за екипа и създателите на After 8 ще бъде добавена тук.',chooseLook:'ИЗБЕРИ ВИЗИЯ',theme:'ТЕМА НА ПЛЕЙЪРА',share:'Сподели After 8 с приятели',menu:'Отвори менюто',language:'Избери език',status:'СТАТУС',install:'Инсталирай After 8',installHelp:'Слушай After 8 на живо. Необходима е интернет връзка и активно излъчване.',loading:'Зареждане на програмата…',musicSchedule:'МУЗИКАЛНА ПРОГРАМА'},
+ en:{schedule:'SCHEDULE',nowOnAir:'ON AIR NOW',next:'Next:',timezone:'Time zone: Sofia',now:'NOW',aboutTitle:'ABOUT AFTER 8',aboutText:'After 8 is a radio project created with a love for electronic music and nightlife culture.',creators:'The creators',creatorText:'Information about the After 8 team and creators will be added here.',chooseLook:'CHOOSE LOOK',theme:'PLAYER THEME',share:'Share After 8 with your friends',menu:'Open menu',language:'Select language',status:'STATUS',install:'Install After 8',installHelp:'Listen to After 8 live. An internet connection and an active broadcast are required.',loading:'Loading schedule…',musicSchedule:'MUSIC SCHEDULE'},
+ de:{schedule:'PROGRAMM',nowOnAir:'JETZT AUF SENDUNG',next:'Als Nächstes:',timezone:'Zeitzone: Sofia',now:'JETZT',aboutTitle:'ÜBER AFTER 8',aboutText:'After 8 ist ein Radioprojekt aus Liebe zu elektronischer Musik und Nachtleben.',creators:'Die Macher',creatorText:'Informationen über das After-8-Team und die Macher folgen hier.',chooseLook:'LOOK WÄHLEN',theme:'PLAYER-THEMA',share:'Teile After 8 mit deinen Freunden',menu:'Menü öffnen',language:'Sprache auswählen',status:'STATUS',install:'After 8 installieren',installHelp:'Höre After 8 live. Internetverbindung und aktive Sendung erforderlich.',loading:'Programm wird geladen…',musicSchedule:'MUSIKPROGRAMM'},
+ es:{schedule:'PROGRAMACIÓN',nowOnAir:'AHORA EN ANTENA',next:'Siguiente:',timezone:'Zona horaria: Sofía',now:'AHORA',aboutTitle:'SOBRE AFTER 8',aboutText:'After 8 es un proyecto de radio creado por amor a la música electrónica y la cultura nocturna.',creators:'Los creadores',creatorText:'Aquí se añadirá información sobre el equipo y los creadores de After 8.',chooseLook:'ELIGE ESTILO',theme:'TEMA DEL REPRODUCTOR',share:'Comparte After 8 con tus amigos',menu:'Abrir menú',language:'Seleccionar idioma',status:'ESTADO',install:'Instalar After 8',installHelp:'Escucha After 8 en directo. Se requiere conexión a internet y emisión activa.',loading:'Cargando programación…',musicSchedule:'PROGRAMACIÓN MUSICAL'},
+ fr:{schedule:'PROGRAMME',nowOnAir:'EN CE MOMENT',next:'Ensuite :',timezone:'Fuseau horaire : Sofia',now:'MAINTENANT',aboutTitle:'À PROPOS D’AFTER 8',aboutText:'After 8 est un projet radio créé par passion pour la musique électronique et la culture nocturne.',creators:'Les créateurs',creatorText:'Les informations sur l’équipe et les créateurs seront ajoutées ici.',chooseLook:'CHOISIR LE STYLE',theme:'THÈME DU LECTEUR',share:'Partagez After 8 avec vos amis',menu:'Ouvrir le menu',language:'Choisir la langue',status:'STATUT',install:'Installer After 8',installHelp:'Écoutez After 8 en direct. Une connexion Internet et une diffusion active sont nécessaires.',loading:'Chargement du programme…',musicSchedule:'PROGRAMME MUSICAL'},
+ it:{schedule:'PROGRAMMA',nowOnAir:'IN ONDA ORA',next:'A seguire:',timezone:'Fuso orario: Sofia',now:'ORA',aboutTitle:'INFO SU AFTER 8',aboutText:'After 8 è un progetto radio nato dalla passione per la musica elettronica e la cultura notturna.',creators:'I creatori',creatorText:'Le informazioni sul team e sui creatori saranno aggiunte qui.',chooseLook:'SCEGLI STILE',theme:'TEMA DEL LETTORE',share:'Condividi After 8 con gli amici',menu:'Apri menu',language:'Seleziona lingua',status:'STATO',install:'Installa After 8',installHelp:'Ascolta After 8 in diretta. È necessaria una connessione Internet e una trasmissione attiva.',loading:'Caricamento programma…',musicSchedule:'PROGRAMMA MUSICALE'},
+ pt:{schedule:'PROGRAMAÇÃO',nowOnAir:'NO AR AGORA',next:'A seguir:',timezone:'Fuso horário: Sófia',now:'AGORA',aboutTitle:'SOBRE AFTER 8',aboutText:'After 8 é um projeto de rádio criado por paixão pela música eletrônica e pela cultura noturna.',creators:'Os criadores',creatorText:'As informações sobre a equipe e os criadores serão adicionadas aqui.',chooseLook:'ESCOLHA O VISUAL',theme:'TEMA DO PLAYER',share:'Compartilhe After 8 com seus amigos',menu:'Abrir menu',language:'Selecionar idioma',status:'STATUS',install:'Instalar After 8',installHelp:'Ouça After 8 ao vivo. É necessária uma conexão à internet e uma transmissão ativa.',loading:'Carregando programação…',musicSchedule:'PROGRAMAÇÃO MUSICAL'},
+ nl:{schedule:'PROGRAMMA',nowOnAir:'NU OP DE RADIO',next:'Volgende:',timezone:'Tijdzone: Sofia',now:'NU',aboutTitle:'OVER AFTER 8',aboutText:'After 8 is een radioproject uit liefde voor elektronische muziek en nachtleven.',creators:'De makers',creatorText:'Informatie over het After 8-team en de makers wordt hier toegevoegd.',chooseLook:'KIES UITSTRALING',theme:'SPELER-THEMA',share:'Deel After 8 met je vrienden',menu:'Menu openen',language:'Taal kiezen',status:'STATUS',install:'After 8 installeren',installHelp:'Luister live naar After 8. Internetverbinding en actieve uitzending vereist.',loading:'Programma laden…',musicSchedule:'MUZIEKPROGRAMMA'},
+ pl:{schedule:'RAMÓWKA',nowOnAir:'TERAZ NA ANTENIE',next:'Następnie:',timezone:'Strefa czasowa: Sofia',now:'TERAZ',aboutTitle:'O AFTER 8',aboutText:'After 8 to projekt radiowy stworzony z miłości do muzyki elektronicznej i kultury nocnej.',creators:'Twórcy',creatorText:'Informacje o zespole i twórcach After 8 pojawią się tutaj.',chooseLook:'WYBIERZ WYGLĄD',theme:'MOTYW ODTWARZACZA',share:'Udostępnij After 8 znajomym',menu:'Otwórz menu',language:'Wybierz język',status:'STATUS',install:'Zainstaluj After 8',installHelp:'Słuchaj After 8 na żywo. Wymagane jest połączenie z internetem i aktywna transmisja.',loading:'Ładowanie programu…',musicSchedule:'RAMÓWKA MUZYCZNA'},
+ ru:{schedule:'РАСПИСАНИЕ',nowOnAir:'СЕЙЧАС В ЭФИРЕ',next:'Далее:',timezone:'Часовой пояс: София',now:'СЕЙЧАС',aboutTitle:'ОБ AFTER 8',aboutText:'After 8 — радиопроект, созданный с любовью к электронной музыке и ночной клубной культуре.',creators:'Создатели',creatorText:'Информация о команде и создателях After 8 появится здесь.',chooseLook:'ВЫБЕРИ СТИЛЬ',theme:'ТЕМА ПЛЕЕРА',share:'Поделитесь After 8 с друзьями',menu:'Открыть меню',language:'Выбрать язык',status:'СТАТУС',install:'Установить After 8',installHelp:'Слушайте After 8 в прямом эфире. Требуется интернет и активное вещание.',loading:'Загрузка программы…',musicSchedule:'МУЗЫКАЛЬНОЕ РАСПИСАНИЕ'},
+ uk:{schedule:'РОЗКЛАД',nowOnAir:'ЗАРАЗ В ЕФІРІ',next:'Далі:',timezone:'Часовий пояс: Софія',now:'ЗАРАЗ',aboutTitle:'ПРО AFTER 8',aboutText:'After 8 — радіопроєкт, створений із любов’ю до електронної музики та нічної клубної культури.',creators:'Творці',creatorText:'Інформацію про команду та творців After 8 буде додано тут.',chooseLook:'ОБЕРИ ВИГЛЯД',theme:'ТЕМА ПЛЕЄРА',share:'Поділися After 8 із друзями',menu:'Відкрити меню',language:'Вибрати мову',status:'СТАТУС',install:'Встановити After 8',installHelp:'Слухай After 8 наживо. Потрібне підключення до інтернету та активне мовлення.',loading:'Завантаження програми…',musicSchedule:'МУЗИЧНИЙ РОЗКЛАД'},
+ tr:{schedule:'PROGRAM',nowOnAir:'ŞU ANDA YAYINDA',next:'Sıradaki:',timezone:'Saat dilimi: Sofya',now:'ŞİMDİ',aboutTitle:'AFTER 8 HAKKINDA',aboutText:'After 8, elektronik müzik ve gece kulübü kültürüne duyulan tutkuyla oluşturulmuş bir radyo projesidir.',creators:'Yapımcılar',creatorText:'After 8 ekibi ve yapımcıları hakkındaki bilgiler buraya eklenecek.',chooseLook:'GÖRÜNÜMÜ SEÇ',theme:'OYNATICI TEMASI',share:'After 8’i arkadaşlarınla paylaş',menu:'Menüyü aç',language:'Dil seç',status:'DURUM',install:'After 8’i yükle',installHelp:'After 8’i canlı dinle. İnternet bağlantısı ve aktif yayın gerekir.',loading:'Program yükleniyor…',musicSchedule:'MÜZİK PROGRAMI'},
+ ar:{schedule:'الجدول',nowOnAir:'على الهواء الآن',next:'التالي:',timezone:'المنطقة الزمنية: صوفيا',now:'الآن',aboutTitle:'عن AFTER 8',aboutText:'After 8 مشروع إذاعي أُنشئ بحب للموسيقى الإلكترونية وثقافة الحياة الليلية.',creators:'المبدعون',creatorText:'ستُضاف هنا معلومات فريق ومبدعي After 8.',chooseLook:'اختر المظهر',theme:'سمة المشغل',share:'شارك After 8 مع أصدقائك',menu:'افتح القائمة',language:'اختر اللغة',status:'الحالة',install:'تثبيت After 8',installHelp:'استمع إلى After 8 مباشرة. يلزم اتصال بالإنترنت وبث نشط.',loading:'جارٍ تحميل الجدول…',musicSchedule:'الجدول الموسيقي'},
+ zh:{schedule:'节目表',nowOnAir:'正在直播',next:'接下来：',timezone:'时区：索非亚',now:'现在',aboutTitle:'关于 AFTER 8',aboutText:'After 8 是一个源于对电子音乐和夜生活文化热爱的广播项目。',creators:'创作者',creatorText:'After 8 团队和创作者的信息将在此添加。',chooseLook:'选择外观',theme:'播放器主题',share:'与朋友分享 After 8',menu:'打开菜单',language:'选择语言',status:'状态',install:'安装 After 8',installHelp:'收听 After 8 直播。需要网络连接和正在进行的广播。',loading:'正在加载节目表…',musicSchedule:'音乐节目表'},
+ ja:{schedule:'番組表',nowOnAir:'現在放送中',next:'次の番組：',timezone:'タイムゾーン：ソフィア',now:'現在',aboutTitle:'AFTER 8について',aboutText:'After 8は、エレクトロニック音楽とナイトカルチャーへの愛から生まれたラジオプロジェクトです。',creators:'制作者',creatorText:'After 8のチームと制作者の情報をここに追加します。',chooseLook:'デザインを選択',theme:'プレイヤーテーマ',share:'After 8を友達と共有',menu:'メニューを開く',language:'言語を選択',status:'ステータス',install:'After 8をインストール',installHelp:'After 8をライブで聴くには、インターネット接続と放送中であることが必要です。',loading:'番組表を読み込み中…',musicSchedule:'音楽番組表'},
+ ko:{schedule:'편성표',nowOnAir:'현재 방송 중',next:'다음:',timezone:'시간대: 소피아',now:'지금',aboutTitle:'AFTER 8 소개',aboutText:'After 8은 전자 음악과 나이트라이프 문화에 대한 애정으로 만든 라디오 프로젝트입니다.',creators:'제작자',creatorText:'After 8 팀과 제작자 정보가 여기에 추가됩니다.',chooseLook:'스타일 선택',theme:'플레이어 테마',share:'친구와 After 8 공유',menu:'메뉴 열기',language:'언어 선택',status:'상태',install:'After 8 설치',installHelp:'After 8 라이브를 들으려면 인터넷 연결과 방송 중인 상태가 필요합니다.',loading:'편성표 불러오는 중…',musicSchedule:'음악 편성표'},
+ hi:{schedule:'कार्यक्रम',nowOnAir:'अभी प्रसारित',next:'अगला:',timezone:'समय क्षेत्र: सोफिया',now:'अभी',aboutTitle:'AFTER 8 के बारे में',aboutText:'After 8 इलेक्ट्रॉनिक संगीत और नाइटलाइफ़ संस्कृति के प्रेम से बनाया गया रेडियो प्रोजेक्ट है।',creators:'निर्माता',creatorText:'After 8 टीम और निर्माताओं की जानकारी यहाँ जोड़ी जाएगी।',chooseLook:'लुक चुनें',theme:'प्लेयर थीम',share:'After 8 दोस्तों के साथ साझा करें',menu:'मेनू खोलें',language:'भाषा चुनें',status:'स्थिति',install:'After 8 इंस्टॉल करें',installHelp:'After 8 लाइव सुनें। इंटरनेट कनेक्शन और सक्रिय प्रसारण आवश्यक है।',loading:'कार्यक्रम लोड हो रहा है…',musicSchedule:'संगीत कार्यक्रम'}
+};
 const LANG_FALLBACK = I18N.en;
 
 let activeLanguage = 'en';
 function applyLanguage(code){
   const d = I18N[code] || LANG_FALLBACK;
+  const u = UI_TEXT[code] || UI_TEXT.en;
   activeLanguage = code;
   const set = (id,val) => { const el=$(id); if(el) el.textContent=val; };
-  set('air', d.air);
-  set('localClockLabel', d.local);
-  set('weatherLabel', d.weather);
-  set('genreLabel', d.genre);
-  set('genre', d.rotation);
-  set('liveLabel', d.live);
-  set('worldLabel', d.world);
-  set('tuneLabel', d.tune);
-  $('go').setAttribute('aria-label', d.tune || 'Play');
-  set('volumeLabel', d.volume);
-  set('djLabel', d.dj);
-  set('footerOne', d.footer1);
-  set('footerTwo', d.footer2);
-  if(!$('air').classList.contains('on')) set('air', d.air);
-  if(!$('localWeather').dataset.ready){
-    set('localWeather', d.allow);
-    set('weatherPlace', d.weatherHint);
-  }
-  if ($('status')) $('status').textContent = currentStatusKey ? (d[currentStatusKey] || LANG_FALLBACK[currentStatusKey] || '') : (d.ready || LANG_FALLBACK.ready);
-  document.documentElement.lang = code;
-  document.documentElement.dir = ['ar','ur','fa','he'].includes(code) ? 'rtl' : 'ltr';
-  document.title = 'After 8 · Live Radio';
+  set('air', $('air')?.classList.contains('on') ? d.onAir : d.air);
+  set('headerEyebrow',d.frequency); set('heroLiveLabel',d.live);
+  set('liveStatusLabel',u.status); set('liveTileText','◉ '+d.live); set('worldTileText',d.world);
+  const picker=$('languagePicker');if(picker)picker.setAttribute('aria-label',u.language);
+  const socialRow=document.querySelector('.social-row');if(socialRow)socialRow.setAttribute('aria-label',u.share);
+  const vol=$('vol');if(vol)vol.setAttribute('aria-label',d.volume);
+  set('localClockLabel', d.local); set('weatherLabel', d.weather);
+  set('genreLabel', d.genre); set('genre', d.rotation);
+  set('liveLabel', d.live); set('worldLabel', d.world);
+  set('tuneLabel', d.tune); $('go')?.setAttribute('aria-label', d.tune || 'Play');
+  set('volumeLabel', d.volume); set('djLabel', d.dj);
+  set('footerOne', d.footer1); set('footerTwo', d.footer2);
+  if(!$('localWeather')?.dataset.ready){set('localWeather',d.allow);set('weatherPlace',d.weatherHint);}
+  if($('status')) $('status').textContent = currentStatusKey ? (d[currentStatusKey] || LANG_FALLBACK[currentStatusKey] || '') : d.ready;
+  const attrs = {
+    menuButton:u.menu, languageSelect:u.language, listenerTheme:u.theme,
+    socialSchedule:u.schedule, socialAbout:u.aboutTitle
+  };
+  Object.entries(attrs).forEach(([id,val])=>{const el=$(id);if(el){el.setAttribute('aria-label',val);el.title=val;}});
+  const shareBtn=$('shareRadioButton'); if(shareBtn) shareBtn.textContent='↗ '+u.share;
+  const themeTitle=document.querySelector('.theme-menu-title');if(themeTitle)themeTitle.textContent=u.chooseLook;
+  const themeLabel=document.querySelector('.theme-picker-label');if(themeLabel)themeLabel.textContent=u.theme;
+  const statusLabel=$('liveStatusLabel');if(statusLabel)statusLabel.textContent=d.live;
+  const install=$('installApp');if(install)install.textContent=u.install;
+  const installHelp=$('installHelp');if(installHelp)installHelp.textContent=u.installHelp;
+  document.querySelectorAll('.social-row a').forEach(a=>{const name=a.classList.contains('social-instagram')?'Instagram':a.classList.contains('social-facebook')?'Facebook':a.classList.contains('social-tiktok')?'TikTok':'YouTube';a.title=name;a.setAttribute('aria-label',name);});
+  document.documentElement.lang=code;
+  document.documentElement.dir=['ar'].includes(code)?'rtl':'ltr';
+  document.title='After 8 · '+d.live;
   try{localStorage.setItem('frequency-language',code);}catch{}
   updateLocalDateTime();
+  window.refreshAfter8WeatherLanguage?.(code);
+  if(window.refreshAfter8PanelLanguage) window.refreshAfter8PanelLanguage();
 }
 let currentStatusKey = 'ready';
 function setStatus(key, fallbackText){
@@ -559,12 +671,22 @@ function updateLocalDateTime(){
         pt:['Céu limpo','Predominantemente limpo','Parcialmente nublado','Nublado','Nevoeiro','Nevoeiro','Garoa','Garoa','Garoa','Chuva','Chuva','Chuva forte','Neve','Neve','Neve forte','Pancadas','Pancadas','Pancadas fortes','Trovoada','Trovoada','Trovoada'],
         nl:['Helder','Overwegend helder','Half bewolkt','Bewolkt','Mist','Mist','Motregen','Motregen','Motregen','Regen','Regen','Zware regen','Sneeuw','Sneeuw','Zware sneeuw','Buien','Buien','Zware buien','Onweer','Onweer','Onweer'],
         pl:['Bezchmurnie','Przeważnie bezchmurnie','Częściowe zachmurzenie','Pochmurno','Mgła','Mgła','Mżawka','Mżawka','Mżawka','Deszcz','Deszcz','Silny deszcz','Śnieg','Śnieg','Silny śnieg','Przelotne opady','Przelotne opady','Silne opady','Burza','Burza','Burza'],
-        ru:['Ясно','Преимущественно ясно','Переменная облачность','Облачно','Туман','Туман','Морось','Морось','Морось','Дождь','Дождь','Сильный дождь','Снег','Снег','Сильный снег','Ливни','Ливни','Сильные ливни','Гроза','Гроза','Гроза']
+        ru:['Ясно','Преимущественно ясно','Переменная облачность','Облачно','Туман','Туман','Морось','Морось','Морось','Дождь','Дождь','Сильный дождь','Снег','Снег','Сильный снег','Ливни','Ливни','Сильные ливни','Гроза','Гроза','Гроза'],
+        uk:['Ясно','Переважно ясно','Мінлива хмарність','Хмарно','Туман','Туман','Мряка','Мряка','Мряка','Дощ','Дощ','Сильний дощ','Сніг','Сніг','Сильний сніг','Зливи','Зливи','Сильні зливи','Гроза','Гроза','Гроза'],
+        tr:['Açık','Çoğunlukla açık','Parçalı bulutlu','Bulutlu','Sis','Sis','Çiseleme','Çiseleme','Çiseleme','Yağmur','Yağmur','Şiddetli yağmur','Kar','Kar','Yoğun kar','Sağanak','Sağanak','Kuvvetli sağanak','Fırtına','Fırtına','Fırtına'],
+        ar:['صحو','صحو غالبًا','غائم جزئيًا','غائم','ضباب','ضباب','رذاذ','رذاذ','رذاذ','مطر','مطر','مطر غزير','ثلج','ثلج','ثلوج كثيفة','زخات','زخات','زخات قوية','عاصفة رعدية','عاصفة رعدية','عاصفة رعدية'],
+        zh:['晴朗','大致晴朗','局部多云','多云','雾','雾','毛毛雨','毛毛雨','毛毛雨','雨','雨','大雨','雪','雪','大雪','阵雨','阵雨','强阵雨','雷暴','雷暴','雷暴'],
+        ja:['快晴','おおむね晴れ','一部曇り','曇り','霧','霧','霧雨','霧雨','霧雨','雨','雨','大雨','雪','雪','大雪','にわか雨','にわか雨','強いにわか雨','雷雨','雷雨','雷雨'],
+        ko:['맑음','대체로 맑음','구름 조금','흐림','안개','안개','이슬비','이슬비','이슬비','비','비','폭우','눈','눈','폭설','소나기','소나기','강한 소나기','뇌우','뇌우','뇌우'],
+        hi:['साफ़','अधिकतर साफ़','आंशिक बादल','बादल','कोहरा','कोहरा','बूंदाबांदी','बूंदाबांदी','बूंदाबांदी','बारिश','बारिश','तेज़ बारिश','बर्फ़','बर्फ़','भारी बर्फ़','बौछारें','बौछारें','तेज़ बौछारें','आंधी-तूफ़ान','आंधी-तूफ़ान','आंधी-तूफ़ान']
       };
       const codes = [0,1,2,3,45,48,51,53,55,61,63,65,71,73,75,80,81,82,95,96,99];
       const index = codes.indexOf(current.weather_code);
-      const labels = weatherLabels[activeLanguage] || weatherLabels.en;
-      weather.textContent = `${Math.round(current.temperature_2m)}°C · ${labels[index] || labels[0]}`;
+      window.refreshAfter8WeatherLanguage = lang => {
+        const labels = weatherLabels[lang] || weatherLabels.en;
+        weather.textContent = `${Math.round(current.temperature_2m)}°C · ${labels[index] || labels[0]}`;
+      };
+      window.refreshAfter8WeatherLanguage(activeLanguage);
       weather.dataset.ready = '1';
       const result = geo && geo.results && geo.results[0];
       place.textContent = result ? [result.name,result.admin1].filter(Boolean).join(', ') : d().location;
@@ -649,7 +771,7 @@ function onData(m){
   else if (m.t === 'genre') $('genre').textContent = String(m.genre || m.text || 'LIVE MUSIC ROTATION').toUpperCase();
   else if (m.t === 'cap') { /* DJ captions are intentionally hidden. */ }
   else if (m.t === 'speak') speak(m.text);
-  else if (m.t === 'full'){ say('Всички места за слушатели са заети. Опитай отново след малко.'); untune(); }
+  else if (m.t === 'full'){ setStatus('retry'); untune(); }
   else if (m.t === 'off') offAir();
 }
 function attach(stream){
@@ -670,11 +792,11 @@ function attach(stream){
 function connect(){
   clearTimeout(retryTimer);
   try { peer?.destroy(); } catch {}
-  if (!stationId) return say('Липсва идентификатор на радиото.');
+  if (!stationId) return setStatus('off');
   setStatus('connecting');
   peer = new Peer(peerOpts());
   clearTimeout(slowTimer);
-  slowTimer = setTimeout(() => { if (tuned && !audio.srcObject) say('Все още се свързва… Възможно е мрежата да изисква TURN relay сървър.'); }, 20000);
+  slowTimer = setTimeout(() => { if (tuned && !audio.srcObject) setStatus('connecting'); }, 20000);
   peer.on('call', call => { call.answer(undefined, {sdpTransform:sdp}); call.on('stream', attach); });
   peer.on('open', () => {
     conn = peer.connect(stationId, {reliable:true});
@@ -684,7 +806,7 @@ function connect(){
   });
   peer.on('error', e => {
     if (e.type === 'peer-unavailable') offAir();
-    else if (tuned){ say('Connection problem. Trying again…'); retryTimer = setTimeout(connect, 5000); }
+    else if (tuned){ setStatus('connecting'); retryTimer = setTimeout(connect, 5000); }
   });
 }
 function offAir(){
@@ -692,7 +814,7 @@ function offAir(){
   $('air').textContent = (I18N[activeLanguage] || LANG_FALLBACK).air; $('air').className = '';
   audio.pause(); audio.srcObject = null;
   try { streamSrc?.disconnect(); } catch {} streamSrc = null;
-  say('Изчакване радиото да се върне…');
+  setStatus('wait');
   clearTimeout(retryTimer); retryTimer = setTimeout(connect, 5000);
 }
 function untune(){
@@ -847,19 +969,105 @@ document.getElementById('installApp')?.addEventListener('click', async () => {
  const $=id=>document.getElementById(id);
  const menu=$('menuDrawer'),menuBtn=$('menuButton'),panel=$('featurePanel');
  menuBtn?.addEventListener('click',()=>{menu.hidden=!menu.hidden;});
- const panelCopy={
-  schedule:'<strong>NEXT PROGRAMME</strong><p id="nextProgrammeName">Следващата програма ще бъде обявена скоро.</p><small id="nextProgrammeTime">Очаквай скоро подробности за програмата на After 8.</small>',
-  about:'<strong>ABOUT AFTER 8</strong><p>After 8 е радио проект, създаден с любов към електронната музика и нощната клубна култура.</p><p><b>Създателите</b><br>Информацията за екипа и създателите на After 8 ще бъде добавена тук.</p>',
-  share:'Share After 8 with your friends: '+location.href
- };
+ const themeCard=document.querySelector('.listener-card');
+ const themeSelect=$('listenerTheme'),themePreview=$('themePreview');
+ const themes=[
+  ['electric','Electric Club'],['miami','Miami Vice'],['cyber','Cyberpunk'],['aurora','Aurora Borealis'],
+  ['sunset','Sunset Drive'],['arctic','Arctic Ice'],['tokyo','Tokyo Nights'],['gold','Golden Hour'],
+  ['ocean','Deep Ocean'],['emerald','Emerald Pulse'],['crimson','Crimson Night'],['ultraviolet','Ultraviolet'],
+  ['synthwave','Synthwave 80s'],['mono','Monochrome'],['rosegold','Rose Gold'],['matrix','Matrix Green'],
+  ['solar','Solar Flare'],['nebula','Purple Nebula'],['tropical','Tropical Wave'],['midnight','Midnight Blue']
+ ];
+ function setTheme(id){
+  if(!themes.some(item=>item[0]===id)) id='electric';
+  themeCard?.setAttribute('data-theme',id);
+  if(themeSelect) themeSelect.value=id;
+  if(themePreview){
+   const palette={
+    electric:['#16e8ff','#a43bff','#d7ff19'],miami:['#31e6ff','#ff4fc8','#ffd166'],
+    cyber:['#00ff9c','#6b35ff','#ffea00'],aurora:['#62ffd1','#4867ff','#d6fffc'],
+    sunset:['#ff9b54','#f02d78','#ffe17a'],arctic:['#9cecff','#397bff','#f3ffff'],
+    tokyo:['#ff3d8d','#743cff','#45f4ff'],gold:['#f5c66b','#9b5b28','#fff0b0'],
+    ocean:['#00c8d7','#0756a5','#8bfff0'],emerald:['#36e28b','#087c66','#d2ff74'],
+    crimson:['#ff526b','#8c123d','#ffb1a1'],ultraviolet:['#b26bff','#4c1ca8','#f0aaff'],
+    synthwave:['#ff4bd8','#5c36ff','#ffcf4b'],mono:['#dce5f2','#69778d','#ffffff'],
+    rosegold:['#f3a6a6','#a65d79','#ffe1ca'],matrix:['#54ff66','#08752d','#caff5a'],
+    solar:['#ffdb45','#f05b25','#fff4a8'],nebula:['#8e72ff','#ed4ed8','#68eaff'],
+    tropical:['#20e6bd','#008b9b','#ffdf62'],midnight:['#719cff','#263d92','#b4d4ff']
+   };
+   const p=palette[id]||palette.electric;
+   themePreview.style.setProperty('--theme-a',p[0]);
+   themePreview.style.setProperty('--theme-b',p[1]);
+   themePreview.style.setProperty('--theme-c',p[2]);
+  }
+  try{localStorage.setItem('after8-listener-theme',id);}catch{}
+ }
+ if(themeSelect){
+  themes.forEach(([id,name])=>{const option=document.createElement('option');option.value=id;option.textContent=name;themeSelect.appendChild(option);});
+  let saved='';try{saved=localStorage.getItem('after8-listener-theme')||'';}catch{}
+  setTheme(saved||'electric');
+  themeSelect.addEventListener('change',()=>setTheme(themeSelect.value));
+ }
+
+
+ const AFTER8_SCHEDULE = [
+  {start:6,end:10,name:'Chill / Lounge'},
+  {start:10,end:14,name:'House & Electronic'},
+  {start:14,end:18,name:'Hip-Hop / R&B / Pop'},
+  {start:18,end:22,name:'Reggae / World / Balkan'},
+  {start:22,end:30,name:'Drum & Bass / Bass Music'}
+ ];
+ function sofiaClock(){
+  const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Sofia',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
+  const h=Number(parts.find(p=>p.type==='hour')?.value||0);
+  const m=Number(parts.find(p=>p.type==='minute')?.value||0);
+  return {hour:h,minute:m,minutes:h*60+m};
+ }
+ function updateAfter8Schedule(){
+  const nameEl=document.getElementById('currentProgrammeName');
+  if(!nameEl)return;
+  const now=sofiaClock(), minute=now.minutes;
+  const blocks=AFTER8_SCHEDULE.map((b,i)=>({...b,startMin:b.start*60,endMin:(b.end===30?6:b.end)*60,index:i}));
+  const current=blocks.find(b=> minute>=b.startMin && (b.end===30 ? minute>=22*60 || minute<6*60 : minute<b.endMin)) || blocks[0];
+  const next=blocks[(current.index+1)%blocks.length];
+  const fmt=h=>String(h%24).padStart(2,'0')+':00';
+  const endLabel=current.end===30?'06:00':fmt(current.end);
+  const u=UI_TEXT[activeLanguage]||UI_TEXT.en;
+  nameEl.textContent=current.name;
+  const timeEl=document.getElementById('currentProgrammeTime');
+  if(timeEl)timeEl.textContent=`${u.now} · ${fmt(current.start)} – ${endLabel} · ${u.timezone}`;
+  const nextEl=document.getElementById('nextProgrammeInfo');
+  if(nextEl)nextEl.textContent=`${u.next} ${next.name} · ${fmt(next.start)}`;
+  const list=document.getElementById('scheduleList');
+  if(list){
+   list.innerHTML=blocks.map(b=>{
+    const end=b.end===30?'06:00':fmt(b.end);
+    return `<div class="schedule-row ${b.index===current.index?'active':''}"><time>${fmt(b.start)}–${end}</time><span>${b.name}${b.index===current.index?' · '+u.now:''}</span></div>`;
+   }).join('');
+  }
+ }
+
+ let activePanelKey='';
+ function renderAfter8Panel(key){
+  const u=UI_TEXT[activeLanguage]||UI_TEXT.en;
+  if(key==='schedule'){
+   panel.innerHTML=`<strong id="scheduleHeading">${u.schedule}</strong><div class="schedule-live"><span class="schedule-live-dot"></span><span id="currentProgrammeName">${u.loading}</span></div><p id="currentProgrammeTime" class="schedule-current-time"></p><small id="nextProgrammeInfo"></small><div class="schedule-list" id="scheduleList"></div>`;
+   updateAfter8Schedule();
+  } else if(key==='about'){
+   panel.innerHTML=`<strong>${u.aboutTitle}</strong><p>${u.aboutText}</p><p><b>${u.creators}</b><br>${u.creatorText}</p>`;
+  } else if(key==='share'){
+   panel.textContent=u.share+': '+location.href;
+  }
+ }
+ window.refreshAfter8PanelLanguage=()=>{if(panel&&!panel.hidden&&activePanelKey)renderAfter8Panel(activePanelKey);};
  document.querySelectorAll('[data-panel]').forEach(btn=>btn.addEventListener('click',()=>{
-  const key=btn.dataset.panel;
-  if(key==='schedule'||key==='about') panel.innerHTML=panelCopy[key]||'After 8';
-  else panel.textContent=panelCopy[key]||'After 8';
+  const key=btn.dataset.panel; activePanelKey=key;
+  renderAfter8Panel(key);
   panel.hidden=false;menu.hidden=true;
   if(key==='share'&&navigator.share)navigator.share({title:'After 8 Live Radio',url:location.href}).catch(()=>{});
  }));
  panel?.addEventListener('click',()=>panel.hidden=true);
+ setInterval(()=>{if(panel && !panel.hidden && panel.querySelector('#currentProgrammeName'))updateAfter8Schedule();},30000);
  $('vol')?.addEventListener('input',()=>{$('volumeValue').textContent=$('vol').value+'%';});
  const eq=[...document.querySelectorAll('#heroEq span')];
  function paintEq(){
