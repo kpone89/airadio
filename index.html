@@ -1,57 +1,619 @@
 <!doctype html>
-<html lang="en">
+<html lang="bg">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Radio</title>
+<title>After 8 · Live Radio</title>
+<link rel="manifest" href="app.webmanifest">
+<meta name="theme-color" content="#080a0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+
 <style>
-:root{--hot:#FF2D95;--soft:#FC94AF;--ink:#2a0a18;--dim:#6e3a50}
+:root{--hot:#dfe3eb;--soft:#aab4c4;--ink:#10141c;--dim:#aab3c1;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px 16px;color:#fff;font:16px/1.5 system-ui,sans-serif;background:radial-gradient(ellipse at 50% 0%,#1b0d40 0%,#08031c 50%,#010006 100%) fixed #05030f}
-#space{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-main{width:100%;max-width:460px;text-align:center}
-h1{margin:0;font-size:2rem}
-.card{background:rgba(255,245,248,.92);color:var(--ink);border-radius:16px;padding:22px;margin-top:16px}
-#air{font-size:.8rem;letter-spacing:.15em;color:var(--dim)}
-#air.on{color:#c4006a;font-weight:700}
-#now{font-size:1.25rem;font-weight:700;margin:6px 0;overflow-wrap:anywhere}
-#say{color:var(--dim);min-height:3em}
-#go{width:112px;height:112px;border-radius:50%;border:0;background:var(--hot);cursor:pointer;display:inline-grid;place-items:center;margin:14px 0 4px}
-#go svg{width:44px;height:44px;fill:var(--ink)}
-#status{font-size:.9rem;color:var(--dim);min-height:1.5em}
-label{color:var(--dim);font-size:.9rem}
-input[type=range]{vertical-align:middle;accent-color:var(--hot)}
+html,body{min-height:100%;margin:0}
+body{display:grid;place-items:center;padding:24px 16px;color:#f5f7fb;font:15px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;background:radial-gradient(ellipse at 50% 0%,#252d3b 0%,#10141c 48%,#080a0f 100%) fixed}
+#space{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.16}
+main{width:100%;max-width:560px;text-align:center}
+h1{margin:0;font-size:clamp(25px,6vw,42px);letter-spacing:-.045em;font-weight:900}
+.card{background:linear-gradient(150deg,rgba(26,32,43,.96),rgba(15,19,27,.97));color:#f5f7fb;border:1px solid #343d4c;border-radius:22px;padding:clamp(20px,5vw,32px);margin-top:20px;box-shadow:0 25px 80px rgba(0,0,0,.4)}
+#air{font-size:.72rem;letter-spacing:.2em;color:#aab3c1;font-weight:900}
+#air.on{color:#55e0a6}
+#now{font-size:clamp(20px,5vw,28px);font-weight:850;margin:14px 0;overflow-wrap:anywhere}
+#say{color:#b4bdcb;min-height:3em}
+#go{width:104px;height:104px;border-radius:50%;border:0;background:#e4e8ef;color:#10141c;cursor:pointer;display:inline-grid;place-items:center;margin:20px 0 8px;box-shadow:0 0 0 8px rgba(228,232,239,.08),0 12px 35px rgba(0,0,0,.35)}
+#go svg{width:42px;height:42px;fill:#10141c}
+#status{font-size:.9rem;color:#b4bdcb;min-height:1.5em}
+label{color:#c5ccd7;font-size:.9rem}
+input[type=range]{vertical-align:middle;accent-color:#e4e8ef}
+@media(max-width:480px){body{padding:16px 12px}.card{border-radius:18px}}
 </style>
+
+
+<style>
+#installApp{display:none;margin:12px auto 0;padding:12px 18px;border:1px solid #495568;border-radius:12px;background:#171e29;color:#f2f5fa;font-weight:800}
+#installHelp{max-width:440px;margin:12px auto 0;color:#8e9aab;font-size:12px;line-height:1.5}
+@media (display-mode: standalone){#installApp{display:none!important}}
+</style>
+
+
+<style>
+:root{color-scheme:dark;--paper:#f1f0eb;--muted:#9296a1;--line:rgba(255,255,255,.12);--acid:#d5ff3f;--bg:#090a0d}
+*{box-sizing:border-box}
+html,body{min-height:100%;margin:0}
+body{display:flex;align-items:center;justify-content:center;padding:34px 18px;color:var(--paper);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;background:radial-gradient(ellipse at 18% 18%,rgba(75,42,130,.48) 0,transparent 34%),radial-gradient(ellipse at 82% 72%,rgba(20,83,125,.36) 0,transparent 38%),radial-gradient(ellipse at 50% 48%,#171329 0,#090b18 48%,#03040a 100%) fixed;overflow-x:hidden;position:relative}
+#space{opacity:.72;z-index:0}
+main{width:min(100%,680px);position:relative;z-index:2;text-align:left}
+.listener-header{display:flex;align-items:center;gap:12px;margin:0 2px 18px}
+.brand-mark{width:42px;height:42px;display:grid;place-items:center;border:1px solid #62666c;border-radius:13px;font-size:23px;font-weight:950;letter-spacing:-.1em;background:linear-gradient(145deg,#272b31,#0d0f12);box-shadow:0 8px 25px #0007}
+.brand-mark span{color:var(--acid)}
+.brand-copy{min-width:0;flex:1}
+.eyebrow{font-size:9px;letter-spacing:.24em;font-weight:850;color:#9da2ac}
+.brand-copy h1{font-size:15px;letter-spacing:.12em;font-weight:900;margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live-pill{display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--line);border-radius:999px;font-size:9px;letter-spacing:.13em;font-weight:900;color:#9da2ac;white-space:nowrap}
+.live-pill i{width:7px;height:7px;border-radius:50%;background:#666;box-shadow:0 0 0 3px #ffffff0b}
+.live-pill:has(#air.on){color:var(--acid);border-color:#d5ff3f44}
+.live-pill:has(#air.on) i{background:var(--acid);box-shadow:0 0 12px #d5ff3f}
+#air{font-size:inherit;letter-spacing:inherit;color:inherit;font-weight:inherit}
+#air.on{color:inherit}
+.listener-card{padding:18px;border:1px solid #34383e;border-radius:25px;background:linear-gradient(150deg,rgba(30,33,38,.97),rgba(14,16,20,.985));box-shadow:0 30px 90px #0009,inset 0 1px #ffffff0a;overflow:hidden}
+.cover-art{height:116px;width:116px;flex:0 0 116px;position:relative;overflow:hidden;border-radius:14px;background:radial-gradient(circle at 50% 45%,#68707a 0,#343b44 18%,#191e26 43%,#0d1016 72%);display:grid;place-items:center;isolation:isolate}
+.cover-art:before,.cover-art:after{content:"";position:absolute;border-radius:50%;border:1px solid #ffffff20;inset:12% 19%;transform:rotate(-28deg) scaleY(.55)}
+.cover-art:after{inset:21% 9%;transform:rotate(32deg) scaleY(.58);border-color:#d5ff3f55}
+.cover-orbit{position:absolute;border-radius:50%;border:1px solid #ffffff22;width:74%;aspect-ratio:1}
+.orbit-one{transform:scaleY(.37) rotate(34deg)}
+.orbit-two{transform:scaleY(.37) rotate(-34deg);border-color:#d5ff3f55}
+.cover-center{width:62px;height:62px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 25%,#e8ebea,#737b83 48%,#252a31 75%);box-shadow:0 0 65px #d5ff3f20,0 15px 40px #0008;color:#101318;transform:rotate(-12deg)}
+.cover-center span{font-size:34px;line-height:.9;font-weight:950;letter-spacing:-.13em;margin-right:8px}
+.cover-center small{font-size:7px;font-weight:950;letter-spacing:.22em;margin-top:8px}
+.cover-caption{position:absolute;bottom:7px;left:0;right:0;text-align:center;font-size:8px;letter-spacing:.28em;color:#d7dbe0a8;font-weight:800}
+.track-area{padding:0;min-width:0;flex:1}
+#now{display:none;font-size:clamp(17px,3vw,22px);font-weight:800;letter-spacing:-.045em;line-height:1.16;margin:8px 0;overflow-wrap:anywhere;color:#f4f3ef}
+#say{display:none;font-size:12px;color:#a8adb6;min-height:18px}
+
+
+
+@keyframes wave{from{transform:scaleY(.35);opacity:.35}to{transform:scaleY(1);opacity:.95}}
+.player-controls{display:grid;grid-template-columns:1fr 60px 1fr;align-items:center;padding:8px 2px 2px}
+.control-side{display:flex;flex-direction:column;gap:3px}.control-side.right{text-align:right}
+.control-label{font-size:9px;letter-spacing:.2em;font-weight:900;color:#e5e6e3}
+.control-sub{font-size:8px;letter-spacing:.15em;color:#777e88}
+#go{width:54px;height:54px;border-radius:50%;border:0;background:var(--acid);color:#0c0f10;cursor:pointer;display:grid;place-items:center;justify-self:center;box-shadow:0 0 0 7px #d5ff3f17,0 9px 26px #0008;transition:transform .18s,box-shadow .18s}
+#go:active{transform:scale(.94)}
+#go svg{width:21px;height:21px;fill:#10130d}
+#status{font-size:11px;text-align:center;color:#a4aab3;min-height:18px;padding:8px 0 13px}
+.listener-settings{display:flex;align-items:center;justify-content:space-between;gap:15px;border-top:1px solid var(--line);padding:16px 2px 2px}
+.volume-control{display:flex;align-items:center;gap:12px;flex:1;min-width:0;color:#9ea4ad;font-size:9px;letter-spacing:.14em;font-weight:850}
+input[type=range]{width:100%;max-width:145px;accent-color:var(--acid);vertical-align:middle}
+.voice-toggle{display:flex;align-items:center;gap:8px;color:#b9bec5;font-size:11px;white-space:nowrap;cursor:pointer}
+.voice-toggle input{position:absolute;opacity:0}
+.toggle-ui{width:29px;height:17px;border-radius:99px;background:#3a3f47;position:relative;transition:.2s}
+.toggle-ui:after{content:"";position:absolute;left:3px;top:3px;width:11px;height:11px;background:#b6bbc3;border-radius:50%;transition:.2s}
+.voice-toggle input:checked+.toggle-ui{background:#65772b}
+.voice-toggle input:checked+.toggle-ui:after{left:15px;background:var(--acid)}
+.listener-footer{display:flex;justify-content:space-between;gap:12px;padding:17px 5px 0;color:#656c77;font-size:8px;letter-spacing:.15em;font-weight:800}
+#installApp{display:none;margin:17px auto 0;padding:12px 18px;border:1px solid #495568;border-radius:12px;background:#171e29;color:#f2f5fa;font-weight:800}
+#installHelp{max-width:440px;margin:12px auto 0;color:#737b87;font-size:10px;line-height:1.5;text-align:center}
+@media(max-width:600px){body{padding:18px 12px}.listener-card{padding:13px;border-radius:20px}.cover-art{width:88px;height:88px;flex-basis:88px}.cover-center{width:48px;height:48px}.cover-center span{font-size:27px}.cover-caption{font-size:6px;letter-spacing:.14em}.listener-header{margin-bottom:13px}.listener-footer{font-size:7px}.track-area{padding-left:12px}.track-area .eyebrow{font-size:8px}#now{font-size:16px}.player-controls{grid-template-columns:1fr 54px 1fr}.control-label{font-size:8px}.control-sub{font-size:7px}}
+@media(prefers-reduced-motion:reduce){}
+
+.listener-info-strip{display:grid;grid-template-columns:1fr 1.35fr;gap:10px;margin-bottom:14px}
+.info-tile{min-width:0;padding:10px 13px;border:1px solid #ffffff16;border-radius:13px;background:linear-gradient(135deg,#ffffff0b,#ffffff04);display:flex;flex-direction:column;gap:2px}
+.info-kicker{font-size:8px;letter-spacing:.2em;color:#9299a6;font-weight:900}
+.info-tile strong{font-size:19px;line-height:1.2;color:#f4f3ef;font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.info-tile small{font-size:9px;color:#8f96a2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.weather-tile strong{font-size:15px}
+.now-playing-row{display:flex;align-items:center;gap:17px}
+.genre-line{display:flex;flex-direction:column;gap:3px;margin-top:0}
+.genre-line span{font-size:7px;letter-spacing:.18em;color:#858d99;font-weight:900}
+.genre-line strong{font-size:10px;letter-spacing:.08em;color:var(--acid);font-weight:850}
+@media(max-width:600px){.listener-info-strip{gap:7px;margin-bottom:11px}.info-tile{padding:8px 9px}.info-tile strong{font-size:16px}.weather-tile strong{font-size:13px}.info-kicker{font-size:7px}.info-tile small{font-size:8px}.now-playing-row{gap:0;align-items:flex-start}.genre-line{margin-top:8px}}
+
+
+.header-tools{display:flex;align-items:center;gap:8px}
+.language-picker{display:flex;align-items:center;gap:5px;padding:7px 8px;border:1px solid var(--line);border-radius:999px;background:#ffffff08;color:#b8bfca}
+.language-picker span{font-size:13px}
+.language-picker select{max-width:105px;background:transparent;color:#e9edf4;border:0;outline:0;font:800 9px Inter,system-ui,sans-serif;letter-spacing:.04em;cursor:pointer}
+.language-picker option{background:#151923;color:#f5f7fb}
+@media(max-width:480px){.header-tools{gap:5px}.language-picker{padding:7px 6px}.language-picker select{max-width:76px;font-size:8px}.live-pill{padding:7px 8px;font-size:8px}}
+
+
+/* AFTER 8 — ELECTRIC CLUB visual identity */
+:root{--paper:#f4f7ff;--muted:#a9b5d4;--line:rgba(129,111,255,.28);--acid:#d7ff19;--bg:#03040c;--neon-cyan:#16e8ff;--neon-violet:#9b35ff;--neon-pink:#ff36d5}
+html,body{background:#03040c}
+body{
+ background:
+  radial-gradient(ellipse at 12% 18%,rgba(0,224,255,.20) 0,transparent 34%),
+  radial-gradient(ellipse at 88% 78%,rgba(168,31,255,.24) 0,transparent 38%),
+  radial-gradient(ellipse at 50% 45%,#11112b 0,#070817 48%,#02030a 100%) fixed;
+}
+body:before{
+ content:"";position:fixed;inset:-18%;z-index:1;pointer-events:none;opacity:.34;
+ background:
+  radial-gradient(ellipse at 18% 30%,rgba(0,239,255,.48),transparent 30%),
+  radial-gradient(ellipse at 82% 68%,rgba(255,35,210,.38),transparent 32%),
+  radial-gradient(ellipse at 52% 12%,rgba(151,57,255,.34),transparent 28%);
+ filter:blur(34px);mix-blend-mode:screen;animation:after9LightPulse 7s ease-in-out infinite;
+}
+@keyframes after9LightPulse{
+ 0%,100%{opacity:.22;transform:scale(1) translate3d(0,0,0)}
+ 38%{opacity:.28;transform:scale(1.015) translate3d(-.5%,.3%,0)}
+ 50%{opacity:.88;transform:scale(1.055) translate3d(1%,-.6%,0)}
+ 62%{opacity:.3;transform:scale(1.01) translate3d(-.4%,.4%,0)}
+}
+#space{z-index:0;opacity:.9}
+main{z-index:2}
+.brand-mark{
+ border-color:var(--neon-cyan);color:#fff;
+ background:linear-gradient(145deg,#141b38,#070914);
+ box-shadow:0 0 12px #16e8ff66,0 0 30px #9b35ff33,inset 0 0 15px #16e8ff18;
+ color:var(--neon-cyan)
+}
+.brand-mark span{color:var(--acid);text-shadow:0 0 12px var(--acid)}
+.eyebrow{color:#8cefff}
+.brand-copy h1{letter-spacing:.18em;text-shadow:0 0 14px #16e8ff55,0 0 26px #a33cff44}
+.live-pill:has(#air.on){color:var(--acid);border-color:#d7ff1970;box-shadow:0 0 16px #d7ff1925}
+.live-pill:has(#air.on) i{background:var(--acid);box-shadow:0 0 14px var(--acid)}
+.listener-card{
+ border:1px solid #6b49c9;border-radius:25px;
+ background:linear-gradient(145deg,rgba(13,17,43,.94),rgba(5,7,20,.97));
+ box-shadow:0 0 0 1px #16e8ff22,0 0 28px #8e35ff2a,0 30px 90px #000b,inset 0 1px #ffffff12;
+}
+.cover-art{background:radial-gradient(circle at 50% 45%,#c9ff1a 0,#1d8da8 16%,#32116d 42%,#080b1b 74%);box-shadow:inset 0 0 24px #18eaff44}
+.cover-art:after{border-color:#d7ff19a8}
+.cover-center{background:radial-gradient(circle at 35% 25%,#faffff,#5a72a7 48%,#11152d 78%);color:#07101b;box-shadow:0 0 28px #16e8ff77,0 0 65px #a335ff44,0 15px 40px #0009}
+.cover-center span{font-size:29px;letter-spacing:-.08em;margin:0}
+.cover-center small{letter-spacing:.16em;color:#09101d}
+.cover-caption{color:#a7f8ff}
+
+#go{background:linear-gradient(145deg,#e7ff28,#9dff00);color:#050711;box-shadow:0 0 0 7px #d7ff1919,0 0 18px #d7ff1966,0 0 42px #16e8ff33,0 9px 26px #0009}
+#go svg{fill:#07101b}
+input[type=range]{accent-color:var(--acid)}
+.info-tile{border-color:#5c4ba3;background:linear-gradient(135deg,#151b3bba,#090d20dd);box-shadow:inset 0 0 16px #16e8ff0a}
+.info-tile strong{color:#f4f7ff}
+.genre-line strong{color:var(--acid);text-shadow:0 0 12px #d7ff1955}
+.listener-settings{border-top-color:#55468a}
+.listener-footer{color:#8189b1}
+.language-picker{border-color:#6251a0;background:#0b1026d9;box-shadow:0 0 14px #16e8ff16}
+#installApp{border-color:#16e8ff;background:linear-gradient(120deg,#151c42,#32135c);box-shadow:0 0 16px #16e8ff33;color:#fff}
+#installHelp{color:#a0a9ca}
+@media(prefers-reduced-motion:reduce){body:before{animation:none;opacity:.3}}
+
+
+/* AFTER 8 Electric Club — faithful portrait listener layout */
+:root{--lime:#d7ff19;--cyan:#16e8ff;--violet:#a43bff;--pink:#ff36d5}
+body{display:block;min-height:100svh;padding:0 12px 22px;background:#030511}
+main{width:min(100%,480px);margin:0 auto;text-align:center;padding:0 0 20px}
+.variant-heading{padding:10px 0 14px;text-align:center}
+.variant-kicker{font-size:17px;letter-spacing:.13em;color:#eaf1ff}
+.variant-name{font-size:clamp(22px,6vw,32px);font-style:italic;font-weight:1000;letter-spacing:-.04em;background:linear-gradient(90deg,#d7ff19,#16e8ff,#ff36d5);color:transparent;background-clip:text;-webkit-background-clip:text;text-shadow:0 0 22px #9b35ff44}
+.variant-subtitle{font-size:10px;letter-spacing:.13em;color:#d5dcf4;margin-top:3px}
+.listener-header{position:absolute;z-index:5;top:calc(10px + 56px);left:20px;right:20px;display:flex;align-items:center;justify-content:space-between;margin:0}
+.menu-button{width:37px;height:37px;border:1px solid #ffffff20;border-radius:12px;background:#05091bbd;color:white;font-size:20px;box-shadow:0 0 16px #16e8ff22}
+.brand-copy{display:none}
+.header-tools{margin-left:auto}
+.language-picker{background:#05091bbd;border:1px solid #ffffff24;padding:7px 9px}
+.language-picker span{font-size:15px}
+.listener-card{position:relative;margin:0 auto;padding:0 16px 14px;max-width:480px;min-height:590px;overflow:hidden;border-radius:22px;border:1px solid #814bff;background:linear-gradient(180deg,#07112c 0%,#08091c 60%,#050713 100%);box-shadow:0 0 0 1px #16e8ff44,0 0 18px #ff36d566,0 0 42px #6529ff55,inset 0 0 28px #16e8ff12}
+.hero-art{height:320px;position:relative;margin:0 -16px 10px;overflow:hidden;background:radial-gradient(ellipse at 32% 40%,#143f93 0,transparent 36%),radial-gradient(ellipse at 83% 45%,#38116d 0,transparent 40%),linear-gradient(145deg,#060d25,#09051c 55%,#050713)}
+.hero-art:before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 12%,#14eaff18 35%,transparent 46%),radial-gradient(ellipse at 40% 100%,#ff28ce55,transparent 45%);pointer-events:none}
+.hero-statue{position:absolute;left:2%;top:10px;width:43%;height:280px;filter:drop-shadow(0 0 18px #a13bff88)}
+.statue-head{position:absolute;left:28%;top:8%;width:48%;height:35%;border-radius:48% 45% 38% 44%;transform:rotate(-9deg);background:radial-gradient(circle at 30% 20%,#b5f7ff,#2866b8 35%,#241064 75%);box-shadow:inset -12px -8px 18px #08051f}
+.statue-neck{position:absolute;left:42%;top:36%;width:25%;height:20%;background:linear-gradient(90deg,#0d1d5b,#27b4d7,#27105e);clip-path:polygon(15% 0,85% 0,100% 100%,0 100%)}
+.statue-body{position:absolute;left:0;bottom:-6%;width:100%;height:52%;border-radius:48% 52% 0 0;background:linear-gradient(115deg,#090b2b 4%,#193e9a 35%,#9a31d4 58%,#07091f 88%);clip-path:polygon(24% 0,72% 0,100% 22%,100% 100%,0 100%,0 25%)}
+.statue-glasses{position:absolute;left:24%;top:25%;width:57%;height:13%;border:2px solid #ff37e7;border-radius:10px 10px 17px 17px;transform:rotate(-8deg);background:linear-gradient(90deg,#ff36d555,#05eaff66);box-shadow:0 0 12px #ff36d5}
+.hero-architecture{position:absolute;right:-3%;top:22%;width:37%;height:65%;border-left:4px solid #ff37ed;transform:skewY(-28deg);filter:drop-shadow(0 0 10px #ff36d5)}
+.hero-architecture:before,.hero-architecture:after{content:"";position:absolute;inset:12% 0 auto -28%;height:4px;background:#18eaff;transform:rotate(26deg);box-shadow:0 0 14px #16e8ff}
+.hero-architecture:after{top:48%;left:-55%;background:#a43bff;transform:rotate(-38deg)}
+.hero-logo{position:absolute;top:28px;left:25%;right:8%;text-align:center;z-index:2;white-space:nowrap;filter:drop-shadow(0 0 12px #a43bff55)}
+.hero-logo span{font-size:clamp(46px,13vw,68px);font-weight:1000;font-style:italic;letter-spacing:-.09em;color:#fff}
+.hero-logo b{font-size:clamp(50px,14vw,74px);font-style:italic;color:var(--lime);letter-spacing:-.1em}
+.hero-logo small{display:block;font-size:11px;letter-spacing:.45em;color:white;margin-top:-3px}
+.hero-live{position:absolute;z-index:3;top:137px;left:50%;transform:translateX(-50%);border:2px solid var(--lime);color:white;background:#060a1dbd;box-shadow:0 0 12px #d7ff1966;padding:6px 15px;font-size:11px}
+.hero-live i{background:var(--lime);box-shadow:0 0 10px var(--lime)}
+.hero-eq{position:absolute;z-index:2;left:14%;right:14%;bottom:62px;height:58px;display:flex;align-items:end;justify-content:center;gap:4px}
+.hero-eq span{display:block;flex:1;max-width:7px;height:8%;min-height:3px;border-radius:2px 2px 0 0;background:linear-gradient(0deg,#a43bff,#16e8ff 55%,#d7ff19);box-shadow:0 0 8px #16e8ff88;transition:height 70ms linear}
+.genre-display{position:absolute;bottom:15px;left:8%;right:8%;display:flex;align-items:center;justify-content:center;gap:10px;color:#f2f5ff;font-size:14px;font-style:italic;letter-spacing:.08em}
+.genre-display strong{font-weight:800}
+.genre-dash{height:1px;width:34px;background:linear-gradient(90deg,transparent,var(--lime))}
+.listener-info-strip{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin:10px 2px 12px}
+.info-tile{min-width:0;padding:9px 5px;border:1px solid #6b5ba7;border-radius:12px;background:linear-gradient(145deg,#101a38,#080d20);box-shadow:0 0 12px #6b40ff22}
+.info-kicker{font-size:7px;letter-spacing:.12em;color:#a8b7d9}
+.info-tile strong{display:block;font-size:16px;line-height:1.3}
+.info-tile small{font-size:8px;color:#b5c3e3}
+.weather-tile strong{font-size:14px}
+.live-tile strong{color:var(--lime);font-size:15px}
+.volume-row{display:flex;align-items:center;gap:9px;padding:3px 12% 9px}
+.volume-icon{font-size:16px;color:#eaf4ff}
+.volume-control{flex:1}
+.volume-control input{width:100%;accent-color:var(--lime)}
+.volume-value{font-size:10px;color:#fff}
+.player-controls{display:flex;justify-content:center;padding:0;margin-top:-2px}
+#go{width:94px;height:94px;border:3px solid #eaff4b;background:radial-gradient(circle,#111b37,#05091a);box-shadow:0 0 0 5px #d7ff1918,0 0 20px #d7ff19aa,0 0 38px #16e8ff66;margin:0}
+#go svg{width:34px;height:34px;fill:#fff}
+#status{font-size:10px;min-height:16px;padding:5px 0 8px;color:#aebde0}
+.listener-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 14px 14px}
+.listener-nav button{min-width:0;min-height:64px;border:1px solid #6256a3;border-radius:12px;background:linear-gradient(145deg,#111a3b,#080d20);color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;box-shadow:0 0 12px #5530a822}
+.listener-nav button span{font-size:25px;line-height:1;color:var(--lime);text-shadow:0 0 10px currentColor}
+.listener-nav button:nth-child(2) span{color:#16e8ff}.listener-nav button:nth-child(3) span{color:#d7ff19}.listener-nav button:nth-child(4) span{color:#e77bff}
+.listener-nav button small{font-size:8px;color:#e7edff}
+.social-row{display:flex;justify-content:center;gap:22px;padding:4px 0 7px}
+.social-row a{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;text-decoration:none;font-size:19px;font-weight:900;color:#fff;background:#080d20;box-shadow:0 0 10px #16e8ff22}
+.social-row a:nth-child(1){color:#ff64c9}.social-row a:nth-child(2){color:#fff}.social-row a:nth-child(3){color:#ff3b4e}.social-row a:nth-child(4){color:#1de477}
+.listener-settings{justify-content:center;border:0;padding:4px 0 0}
+.voice-toggle{font-size:9px;opacity:.72}
+.listener-footer{padding:10px 4px 0;font-size:8px;letter-spacing:.1em;color:#7e8eb8}
+.menu-drawer{position:absolute;z-index:9;top:54px;left:12px;width:180px;padding:9px;border:1px solid #16e8ff77;border-radius:12px;background:#080d20f5;box-shadow:0 0 22px #16e8ff44}
+.menu-drawer button{display:block;width:100%;text-align:left;padding:10px;border:0;border-bottom:1px solid #ffffff12;background:transparent;color:#fff}
+.feature-panel{position:absolute;z-index:8;left:10px;right:10px;bottom:10px;padding:18px;border:1px solid #16e8ff;border-radius:14px;background:#080d20f5;color:#fff;box-shadow:0 0 24px #16e8ff44}
+@media(max-width:390px){.hero-art{height:300px}.listener-card{padding-left:11px;padding-right:11px}.hero-logo{left:23%}.listener-info-strip{gap:4px}.info-tile{padding:8px 3px}.listener-nav{margin-left:5px;margin-right:5px;gap:5px}}
+@media(min-width:700px){main{width:480px}.listener-card{min-height:610px}}
+@media(prefers-reduced-motion:reduce){body:before{animation:none}}
+
+
+.social-row{align-items:center;gap:18px;padding:7px 0 9px}
+.social-row a{width:32px;height:32px;display:grid;place-items:center;border:1px solid #ffffff1b;border-radius:50%;transition:transform .2s ease,box-shadow .2s ease;background:#070c20}
+.social-row a svg{width:19px;height:19px;display:block}
+.social-row a:hover{transform:translateY(-3px) scale(1.08);box-shadow:0 0 15px currentColor}
+.social-instagram{color:#ff63bd!important}.social-facebook{color:#55a5ff!important}.social-tiktok{color:#f4f7ff!important}.social-youtube{color:#ff4055!important}
+
+
+/* Privacy/content policy: never expose current or upcoming song metadata */
+.track-area,#now,#next,#currentTrack,#nextTrack,.now-playing,.next-track,.track-title,.track-meta{display:none!important;visibility:hidden!important}
+
+
+/* Social row: Schedule + social links + About */
+.listener-nav{grid-template-columns:repeat(2,minmax(0,1fr));max-width:250px;margin-left:auto;margin-right:auto}
+.listener-nav button{min-height:66px}
+
+
+.social-row .social-about{width:32px;height:32px;min-width:32px;padding:0;display:grid;place-items:center;border:1px solid #ffffff1b;border-radius:50%;background:#070c20;color:#e77bff;font-size:19px;font-weight:800;box-shadow:0 0 10px #16e8ff22;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease}
+.social-row .social-about:hover{transform:translateY(-3px) scale(1.08);box-shadow:0 0 15px currentColor}
+
+
+.social-row .social-schedule{width:32px;height:32px;min-width:32px;padding:0;display:grid;place-items:center;border:1px solid #ffffff1b;border-radius:50%;background:#070c20;color:#16e8ff;font-size:18px;font-weight:800;box-shadow:0 0 10px #16e8ff22;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease}
+.social-row .social-schedule:hover{transform:translateY(-3px) scale(1.08);box-shadow:0 0 15px currentColor}
+
+
+/* Final cleanup: no variant label and no page-wide background */
+body{background:transparent!important}
+body:before,body:after{content:none!important} #space{display:block!important}
+
+/* Header alignment: OFF AIR left, language selector right */
+.listener-header{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%}
+.listener-header>.live-pill{position:static;transform:none;flex:0 0 auto;order:0}
+.listener-header>.menu-button{order:1}
+.listener-header>.brand-copy{order:2;flex:1;min-width:0}
+.listener-header>.header-tools{order:3;margin-left:auto;flex:0 0 auto}
+.listener-header .language-picker{margin-left:auto}
+@media(max-width:480px){
+  .listener-header{gap:6px}
+  .listener-header>.live-pill{padding:7px 8px;font-size:8px}
+  .listener-header>.brand-copy{display:none}
+}
+
+/* Top controls sit inside the player, above the After 8 artwork */
+.listener-card{position:relative}
+.listener-header{
+  position:relative; z-index:20;
+  display:flex; align-items:center; justify-content:space-between;
+  gap:10px; width:100%; min-height:48px;
+  margin:0; padding:7px 2px 9px;
+}
+.listener-header>.live-pill{
+  position:static!important; transform:none!important;
+  order:0; flex:0 0 auto; padding:7px 10px;
+}
+.listener-header>.menu-button{
+  order:1; flex:0 0 auto; width:36px; height:36px;
+}
+.listener-header>.brand-copy{display:none!important}
+.listener-header>.header-tools{
+  order:2; margin-left:auto; flex:0 0 auto;
+}
+.listener-header .language-picker{margin-left:auto}
+.hero-art{margin-top:0}
+@media(max-width:480px){
+  .listener-header{gap:7px;min-height:44px;padding:5px 1px 8px}
+  .listener-header>.live-pill{padding:6px 8px;font-size:8px}
+  .listener-header>.menu-button{width:34px;height:34px}
+  .listener-header .language-picker{padding:6px 7px}
+}
+
+/* Raise the three control options to the very top edge of the player */
+.listener-card{position:relative}
+.listener-card>.listener-header{
+  position:relative;
+  margin-top:-18px!important;
+  margin-left:-18px!important;
+  margin-right:-18px!important;
+  width:calc(100% + 36px)!important;
+  padding:2px 18px 4px!important;
+  min-height:40px!important;
+  transform:translateY(-2px);
+}
+@media(max-width:480px){
+  .listener-card>.listener-header{
+    margin-top:-18px!important;
+    margin-left:-18px!important;
+    margin-right:-18px!important;
+    width:calc(100% + 36px)!important;
+    padding:1px 14px 3px!important;
+    min-height:38px!important;
+  }
+}
+
+/* AFTER 8 — animated deep-space background */
+html,body{min-height:100%;background:#030511!important}
+body{position:relative;isolation:isolate;overflow-x:hidden}
+#space{
+  position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;
+  z-index:-1!important;display:block!important;pointer-events:none!important;
+  opacity:1!important;
+}
+main{position:relative;z-index:1}
+.listener-card{background:linear-gradient(155deg,rgba(5,9,28,.76),rgba(4,5,18,.82))!important;
+  backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+@media(prefers-reduced-motion:reduce){#space{opacity:.85!important}}
+
+/* Final stability fixes: visible cosmic canvas behind the interface */
+body{isolation:isolate}
+#space{position:fixed!important;inset:0!important;z-index:0!important;display:block!important;pointer-events:none!important}
+main{position:relative;z-index:1!important}
+.listener-card{position:relative;z-index:1}
+</style>
+
 </head>
 <body>
 <canvas id="space" aria-hidden="true"></canvas>
 <main>
-  <h1 id="title">Radio</h1>
-  <div class="card">
-    <div id="air">OFF AIR</div>
-    <div id="now">Press the button to listen</div>
-    <div id="say"></div>
-    <button id="go" type="button" aria-label="Listen live"><svg viewBox="0 0 24 24"><path id="goicon" d="M8 5v14l11-7z"/></svg></button>
-    <div id="status" role="status"></div>
-    <div><label>Volume <input id="vol" type="range" min="0" max="100" value="90"></label></div>
-    <div><label><input id="djvoice" type="checkbox" checked> Read the DJ out loud</label></div>
-  </div>
+
+  <section class="listener-card">
+  <header class="listener-header">
+    <div class="live-pill hero-live"><i></i><span id="air">ИЗВЪН ЕФИР</span></div>
+    <button class="menu-button" id="menuButton" type="button" aria-label="Open menu">☰</button>
+    <div class="brand-copy"><div class="eyebrow">LIVE RADIO</div><h1 id="title">AFTER 8</h1></div>
+    <div class="header-tools">
+      <label class="language-picker" aria-label="Select language">
+        <span aria-hidden="true">◎</span>
+        <select id="languageSelect" aria-label="Language"></select>
+      </label>
+    </div>
+  </header>
+    <div class="hero-art" aria-hidden="true">
+      <div class="hero-statue"><div class="statue-head"></div><div class="statue-neck"></div><div class="statue-body"></div><div class="statue-glasses"></div></div>
+      <div class="hero-architecture"></div>
+      <div class="hero-logo"><span>After</span><b>8</b><small>LIVE RADIO</small></div>
+
+      <div class="hero-eq" id="heroEq" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="genre-display"><span class="genre-dash"></span><strong id="genre">TECHNO / ELECTRONIC</strong><span class="genre-dash"></span></div>
+    </div>
+    <div class="listener-info-strip">
+      <div class="info-tile"><span class="info-kicker" id="localClockLabel">LOCAL TIME</span><strong id="localClock">--:--</strong><small id="localDate">LOCAL TIME</small></div>
+      <div class="info-tile weather-tile"><span class="info-kicker" id="weatherLabel">LOCAL WEATHER</span><strong id="localWeather">Разреши локация</strong><small id="weatherPlace">за времето във твоя район</small></div>
+      <div class="info-tile live-tile"><span class="info-kicker">STATUS</span><strong>◉ LIVE</strong><small>24/7</small></div>
+    </div>
+    <div class="volume-row">
+      <span class="volume-icon">◖))</span>
+      <label class="volume-control"><input id="vol" type="range" min="0" max="100" value="90"></label>
+      <span class="volume-value" id="volumeValue">90%</span>
+    </div>
+    <div class="player-controls">
+      <button id="go" type="button" aria-label="Слушай на живо"><svg viewBox="0 0 24 24"><path id="goicon" d="M8 5v14l11-7z"/></svg></button>
+    </div>
+    <div id="status" role="status">Готово за свързване</div>
+    <div class="social-row" aria-label="After 8 social media">
+      <!-- Replace the # links with the official After 8 profile URLs when ready. -->
+      <button type="button" data-panel="schedule" aria-label="Schedule" title="Schedule" class="social-schedule">▦</button>
+      <a href="#" aria-label="Instagram" title="Instagram" class="social-instagram">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.8" r="1.2" fill="currentColor"/></svg>
+      </a>
+      <a href="#" aria-label="Facebook" title="Facebook" class="social-facebook">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.1H7.3V13h2.8v8z"/></svg>
+      </a>
+      <a href="#" aria-label="TikTok" title="TikTok" class="social-tiktok">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.6 8.2a6.7 6.7 0 0 1-4.1-1.4v7.1a5.7 5.7 0 1 1-5.7-5.7c.4 0 .8 0 1.2.1v3.2a2.6 2.6 0 1 0 1.6 2.4V2.8h3.1c.2 2 1.5 3.6 3.9 3.9z"/></svg>
+      </a>
+      <a href="#" aria-label="YouTube" title="YouTube" class="social-youtube">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23 7.1a3 3 0 0 0-2.1-2.1C19 4.5 12 4.5 12 4.5s-7 0-8.9.5A3 3 0 0 0 1 7.1 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.9 3 3 0 0 0 3.1 19c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.9 31 31 0 0 0-.5-4.9ZM9.8 15.5v-7l6 3.5z"/></svg>
+      </a>
+      <button type="button" data-panel="about" aria-label="About After 8" title="About After 8" class="social-about">ⓘ</button>
+    </div>
+    <div class="listener-settings">
+      <label class="voice-toggle"><input id="djvoice" type="checkbox" checked><span class="toggle-ui"></span><span id="djLabel">DJ глас</span></label>
+    </div>
+    <div class="menu-drawer" id="menuDrawer" hidden>
+      <button type="button" data-panel="share">↗ Share radio</button>
+    </div>
+    <div class="feature-panel" id="featurePanel" hidden></div>
+  </section>
+  <footer class="listener-footer"><span>AFTER 8 · FEEL THE NIGHT</span><span>LIVE RADIO EXPERIENCE</span></footer>
   <audio id="audio" playsinline></audio>
+  <button id="installApp" type="button">Инсталирай After 8</button><p id="installHelp">Слушай After 8 на живо. Необходима е интернет връзка и активно излъчване.</p>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 const $ = id => document.getElementById(id);
+
+const LANGS = [
+ ['bg','Български'],['en','English'],['de','Deutsch'],['es','Español'],['fr','Français'],
+ ['it','Italiano'],['pt','Português'],['nl','Nederlands'],['pl','Polski'],['ru','Русский'],
+ ['uk','Українська'],['tr','Türkçe'],['ar','العربية'],['zh','中文'],['ja','日本語'],
+ ['ko','한국어'],['hi','हिन्दी'],['bn','বাংলা'],['ur','اردو'],['id','Bahasa Indonesia'],
+ ['ms','Bahasa Melayu'],['th','ไทย'],['vi','Tiếng Việt'],['sv','Svenska'],['no','Norsk'],
+ ['da','Dansk'],['fi','Suomi'],['el','Ελληνικά'],['cs','Čeština'],['sk','Slovenčina'],
+ ['hu','Magyar'],['ro','Română'],['sr','Српски'],['hr','Hrvatski'],['sl','Slovenščina'],
+ ['he','עברית'],['fa','فارسی'],['sw','Kiswahili'],['fil','Filipino'],['ca','Català'],
+ ['et','Eesti'],['lv','Latviešu'],['lt','Lietuvių'],['is','Íslenska'],['ga','Gaeilge'],
+ ['af','Afrikaans'],['am','አማርኛ'],['ne','नेपाली'],['ta','தமிழ்'],['te','తెలుగు'],
+ ['uz','O‘zbek'],['kk','Қазақша'],['az','Azərbaycanca'],['ka','ქართული'],['hy','Հայերեն']
+];
+const I18N = {
+ bg:{air:'ИЗВЪН ЕФИР',onAir:'В ЕФИР',local:'МЕСТНО ВРЕМЕ',weather:'МЕСТНО ВРЕМЕ',allow:'Разреши локация',weatherHint:'за времето във твоя район',now:'В МОМЕНТА СВИРИ',genre:'ТЕКУЩ МУЗИКАЛЕН СТИЛ',rotation:'МУЗИКАЛНА СЕЛЕКЦИЯ НА ЖИВО',live:'РАДИО НА ЖИВО',world:'24/7 · ПО ЦЕЛИЯ СВЯТ',frequency:'FREQUENCY',tune:'СВЪРЖИ СЕ',volume:'СИЛА НА ЗВУКА',dj:'DJ глас',footer1:'ДОБРА МУЗИКА. ДОБРА ЧЕСТОТА.',footer2:'ВКЛЮЧИ СЕ В НОЩТА.',ready:'Готово за свързване',connecting:'Свързване…',connected:'Свързано. Изчакване на звук…',playing:'Слушаш на живо.',retry:'Натисни отново бутона, за да чуеш радиото.',stopped:'Спряно.',off:'Радиото в момента не излъчва',wait:'Изчакване радиото да се върне…',denied:'Локацията е изключена',noWeather:'Няма данни',location:'Твоето местоположение',date:'МЕСТНО ВРЕМЕ'},
+ en:{air:'OFF AIR',onAir:'ON AIR',local:'LOCAL TIME',weather:'LOCAL WEATHER',allow:'Allow location',weatherHint:'weather near you',now:'NOW PLAYING',genre:'CURRENT MUSIC GENRE',rotation:'LIVE MUSIC ROTATION',live:'LIVE RADIO',world:'24/7 · WORLDWIDE',frequency:'FREQUENCY',tune:'TUNE IN',volume:'VOLUME',dj:'DJ voice',footer1:'FEEL THE AFTER 8 FREQUENCY.',footer2:'FEEL THE NIGHT. FEEL AFTER 8.',ready:'Ready to connect',connecting:'Connecting…',connected:'Connected. Waiting for audio…',playing:'You are listening live.',retry:'Press the button again to hear the radio.',stopped:'Stopped.',off:'The radio is currently off air',wait:'Waiting for the radio to return…',denied:'Location is disabled',noWeather:'No data',location:'Your location',date:'LOCAL TIME'},
+ de:{air:'NICHT AUF SENDUNG',onAir:'LIVE',local:'ORTSZEIT',weather:'WETTER VOR ORT',allow:'Standort erlauben',weatherHint:'Wetter in deiner Nähe',now:'JETZT LÄUFT',genre:'AKTUELLES MUSIKGENRE',rotation:'LIVE-MUSIKAUSWAHL',live:'LIVE-RADIO',world:'24/7 · WELTWEIT',frequency:'FREQUENCY',tune:'EINSCHALTEN',volume:'LAUTSTÄRKE',dj:'DJ-Stimme',footer1:'GUTE MUSIK. GUTE FREQUENZ.',footer2:'FÜR NACHTSCHWÄRMER.',ready:'Bereit zum Verbinden',connecting:'Verbindung wird hergestellt…',connected:'Verbunden. Warte auf Audio…',playing:'Du hörst live.',retry:'Drücke erneut, um Radio zu hören.',stopped:'Gestoppt.',off:'Das Radio sendet derzeit nicht',wait:'Warte auf die Rückkehr des Radios…',denied:'Standort deaktiviert',noWeather:'Keine Daten',location:'Dein Standort',date:'ORTSZEIT'},
+ es:{air:'FUERA DEL AIRE',onAir:'EN DIRECTO',local:'HORA LOCAL',weather:'CLIMA LOCAL',allow:'Permitir ubicación',weatherHint:'clima cerca de ti',now:'REPRODUCIENDO AHORA',genre:'GÉNERO MUSICAL ACTUAL',rotation:'SELECCIÓN MUSICAL EN DIRECTO',live:'RADIO EN VIVO',world:'24/7 · EN TODO EL MUNDO',frequency:'FREQUENCY',tune:'SINTONIZAR',volume:'VOLUMEN',dj:'Voz del DJ',footer1:'BUENA MÚSICA. BUENA FRECUENCIA.',footer2:'PARA LOS AMANTES DE LA NOCHE.',ready:'Listo para conectar',connecting:'Conectando…',connected:'Conectado. Esperando audio…',playing:'Estás escuchando en directo.',retry:'Pulsa de nuevo para escuchar la radio.',stopped:'Detenido.',off:'La radio no está emitiendo',wait:'Esperando a que vuelva la radio…',denied:'Ubicación desactivada',noWeather:'Sin datos',location:'Tu ubicación',date:'HORA LOCAL'},
+ fr:{air:'HORS ANTENNE',onAir:'EN DIRECT',local:'HEURE LOCALE',weather:'MÉTÉO LOCALE',allow:'Autoriser la localisation',weatherHint:'météo près de vous',now:'À L’ÉCOUTE',genre:'GENRE MUSICAL ACTUEL',rotation:'SÉLECTION MUSICALE EN DIRECT',live:'RADIO EN DIRECT',world:'24/7 · DANS LE MONDE ENTIER',frequency:'FREQUENCY',tune:'ÉCOUTER',volume:'VOLUME',dj:'Voix du DJ',footer1:'BONNE MUSIQUE. BONNE FRÉQUENCE.',footer2:'POUR LES OISEAUX DE NUIT.',ready:'Prêt à se connecter',connecting:'Connexion…',connected:'Connecté. En attente du son…',playing:'Vous écoutez en direct.',retry:'Appuyez à nouveau pour écouter.',stopped:'Arrêté.',off:'La radio est actuellement hors antenne',wait:'En attente du retour de la radio…',denied:'Localisation désactivée',noWeather:'Aucune donnée',location:'Votre emplacement',date:'HEURE LOCALE'},
+ it:{air:'FUORI ONDA',onAir:'IN DIRETTA',local:'ORA LOCALE',weather:'METEO LOCALE',allow:'Consenti posizione',weatherHint:'meteo vicino a te',now:'IN RIPRODUZIONE',genre:'GENERE MUSICALE ATTUALE',rotation:'SELEZIONE MUSICALE LIVE',live:'RADIO IN DIRETTA',world:'24/7 · IN TUTTO IL MONDO',frequency:'FREQUENCY',tune:'ASCOLTA',volume:'VOLUME',dj:'Voce del DJ',footer1:'BUONA MUSICA. BUONA FREQUENZA.',footer2:'PER I NOTTURNI.',ready:'Pronto per connettersi',connecting:'Connessione…',connected:'Connesso. In attesa dell’audio…',playing:'Stai ascoltando in diretta.',retry:'Premi di nuovo per ascoltare.',stopped:'Fermato.',off:'La radio è attualmente fuori onda',wait:'In attesa che la radio torni…',denied:'Posizione disattivata',noWeather:'Nessun dato',location:'La tua posizione',date:'ORA LOCALE'},
+ pt:{air:'FORA DO AR',onAir:'NO AR',local:'HORA LOCAL',weather:'CLIMA LOCAL',allow:'Permitir localização',weatherHint:'clima perto de você',now:'TOCANDO AGORA',genre:'GÊNERO MUSICAL ATUAL',rotation:'SELEÇÃO MUSICAL AO VIVO',live:'RÁDIO AO VIVO',world:'24/7 · NO MUNDO TODO',frequency:'FREQUENCY',tune:'SINTONIZAR',volume:'VOLUME',dj:'Voz do DJ',footer1:'BOA MÚSICA. BOA FREQUÊNCIA.',footer2:'FEITO PARA OS NOTÍVAGOS.',ready:'Pronto para conectar',connecting:'Conectando…',connected:'Conectado. Aguardando áudio…',playing:'Você está ouvindo ao vivo.',retry:'Pressione novamente para ouvir.',stopped:'Parado.',off:'A rádio está fora do ar',wait:'Aguardando o retorno da rádio…',denied:'Localização desativada',noWeather:'Sem dados',location:'Sua localização',date:'HORA LOCAL'},
+ nl:{air:'NIET IN DE LUCHT',onAir:'LIVE',local:'LOKALE TIJD',weather:'LOKAAL WEER',allow:'Locatie toestaan',weatherHint:'weer bij jou in de buurt',now:'NU TE HOREN',genre:'HUIDIG MUZIEKGENRE',rotation:'LIVE MUZIEKSELECTIE',live:'LIVE RADIO',world:'24/7 · WERELDWIJD',frequency:'FREQUENCY',tune:'LUISTER MEE',volume:'VOLUME',dj:'DJ-stem',footer1:'GOEDE MUZIEK. GOEDE FREQUENTIE.',footer2:'VOOR NACHTUILEN.',ready:'Klaar om te verbinden',connecting:'Verbinden…',connected:'Verbonden. Wachten op audio…',playing:'Je luistert live.',retry:'Druk opnieuw om te luisteren.',stopped:'Gestopt.',off:'De radio zendt momenteel niet uit',wait:'Wachten tot de radio terug is…',denied:'Locatie uitgeschakeld',noWeather:'Geen gegevens',location:'Jouw locatie',date:'LOKALE TIJD'},
+ pl:{air:'POZA ANTENĄ',onAir:'NA ŻYWO',local:'CZAS LOKALNY',weather:'LOKALNA POGODA',allow:'Zezwól na lokalizację',weatherHint:'pogoda w Twojej okolicy',now:'TERAZ GRAMY',genre:'AKTUALNY GATUNEK MUZYCZNY',rotation:'MUZYCZNA SELEKCJA NA ŻYWO',live:'RADIO NA ŻYWO',world:'24/7 · NA CAŁYM ŚWIECIE',frequency:'FREQUENCY',tune:'SŁUCHAJ',volume:'GŁOŚNOŚĆ',dj:'Głos DJ-a',footer1:'DOBRA MUZYKA. DOBRA CZĘSTOTLIWOŚĆ.',footer2:'DLA NOCNYCH MARKÓW.',ready:'Gotowe do połączenia',connecting:'Łączenie…',connected:'Połączono. Oczekiwanie na dźwięk…',playing:'Słuchasz na żywo.',retry:'Naciśnij ponownie, aby słuchać.',stopped:'Zatrzymano.',off:'Radio obecnie nie nadaje',wait:'Oczekiwanie na powrót radia…',denied:'Lokalizacja wyłączona',noWeather:'Brak danych',location:'Twoja lokalizacja',date:'CZAS LOKALNY'},
+ ru:{air:'НЕ В ЭФИРЕ',onAir:'В ЭФИРЕ',local:'МЕСТНОЕ ВРЕМЯ',weather:'ПОГОДА РЯДОМ',allow:'Разрешить геолокацию',weatherHint:'погода в вашем районе',now:'СЕЙЧАС ИГРАЕТ',genre:'ТЕКУЩИЙ МУЗЫКАЛЬНЫЙ ЖАНР',rotation:'МУЗЫКАЛЬНАЯ ПОДБОРКА В ЭФИРЕ',live:'РАДИО В ЭФИРЕ',world:'24/7 · ПО ВСЕМУ МИРУ',frequency:'FREQUENCY',tune:'СЛУШАТЬ',volume:'ГРОМКОСТЬ',dj:'Голос диджея',footer1:'ХОРОШАЯ МУЗЫКА. ХОРОШАЯ ЧАСТОТА.',footer2:'ДЛЯ НОЧНЫХ СОВ.',ready:'Готово к подключению',connecting:'Подключение…',connected:'Подключено. Ожидание звука…',playing:'Вы слушаете прямой эфир.',retry:'Нажмите ещё раз, чтобы услышать радио.',stopped:'Остановлено.',off:'Радио сейчас не вещает',wait:'Ожидание возвращения радио…',denied:'Геолокация отключена',noWeather:'Нет данных',location:'Ваше местоположение',date:'МЕСТНОЕ ВРЕМЯ'},
+ uk:{air:'НЕ В ЕФІРІ',onAir:'У ЕФІРІ',local:'МІСЦЕВИЙ ЧАС',weather:'ПОГОДА ПОРУЧ',allow:'Дозволити геолокацію',weatherHint:'погода у вашому районі',now:'ЗАРАЗ ГРАЄ',genre:'ПОТОЧНИЙ МУЗИЧНИЙ ЖАНР',rotation:'МУЗИЧНА ДОБІРКА НАЖИВО',live:'РАДІО НАЖИВО',world:'24/7 · У ВСЬОМУ СВІТІ',frequency:'FREQUENCY',tune:'СЛУХАТИ',volume:'ГУЧНІСТЬ',dj:'Голос діджея',footer1:'ГАРНА МУЗИКА. ГАРНА ЧАСТОТА.',footer2:'ДЛЯ НІЧНИХ ПТАХІВ.',ready:'Готово до підключення',connecting:'Підключення…',connected:'Підключено. Очікування звуку…',playing:'Ви слухаєте наживо.',retry:'Натисніть ще раз, щоб слухати.',stopped:'Зупинено.',off:'Радіо зараз не веде мовлення',wait:'Очікування повернення радіо…',denied:'Геолокацію вимкнено',noWeather:'Немає даних',location:'Ваше місцезнаходження',date:'МІСЦЕВИЙ ЧАС'},
+ tr:{air:'YAYIN DIŞI',onAir:'YAYINDA',local:'YEREL SAAT',weather:'YEREL HAVA DURUMU',allow:'Konuma izin ver',weatherHint:'yakınındaki hava durumu',now:'ŞİMDİ ÇALIYOR',genre:'GÜNCEL MÜZİK TÜRÜ',rotation:'CANLI MÜZİK SEÇKİSİ',live:'CANLI RADYO',world:'7/24 · DÜNYA ÇAPINDA',frequency:'FREQUENCY',tune:'DİNLE',volume:'SES',dj:'DJ sesi',footer1:'İYİ MÜZİK. İYİ FREKANS.',footer2:'GECE KUŞLARI İÇİN.',ready:'Bağlanmaya hazır',connecting:'Bağlanıyor…',connected:'Bağlandı. Ses bekleniyor…',playing:'Canlı dinliyorsunuz.',retry:'Dinlemek için tekrar basın.',stopped:'Durduruldu.',off:'Radyo şu anda yayında değil',wait:'Radyonun dönmesi bekleniyor…',denied:'Konum kapalı',noWeather:'Veri yok',location:'Konumunuz',date:'YEREL SAAT'},
+ ar:{air:'خارج البث',onAir:'على الهواء',local:'الوقت المحلي',weather:'الطقس المحلي',allow:'السماح بالموقع',weatherHint:'الطقس بالقرب منك',now:'يُبث الآن',genre:'نوع الموسيقى الحالي',rotation:'اختيارات موسيقية مباشرة',live:'راديو مباشر',world:'على مدار الساعة · حول العالم',frequency:'FREQUENCY',tune:'استمع الآن',volume:'مستوى الصوت',dj:'صوت المذيع',footer1:'موسيقى جميلة. تردد جميل.',footer2:'لعشاق السهر.',ready:'جاهز للاتصال',connecting:'جارٍ الاتصال…',connected:'متصل. في انتظار الصوت…',playing:'أنت تستمع مباشرة.',retry:'اضغط مرة أخرى للاستماع.',stopped:'متوقف.',off:'الراديو خارج البث حاليًا',wait:'في انتظار عودة الراديو…',denied:'الموقع معطل',noWeather:'لا توجد بيانات',location:'موقعك',date:'الوقت المحلي'},
+ zh:{air:'暂停播出',onAir:'正在直播',local:'当地时间',weather:'当地天气',allow:'允许定位',weatherHint:'你附近的天气',now:'正在播放',genre:'当前音乐风格',rotation:'实时音乐精选',live:'直播电台',world:'全天候 · 全球收听',frequency:'FREQUENCY',tune:'开始收听',volume:'音量',dj:'DJ人声',footer1:'好音乐 · 好频率',footer2:'为夜猫子而生',ready:'准备连接',connecting:'正在连接…',connected:'已连接，等待音频…',playing:'正在收听直播。',retry:'再次点击收听电台。',stopped:'已停止。',off:'电台当前未播出',wait:'等待电台恢复…',denied:'定位已关闭',noWeather:'暂无数据',location:'你的位置',date:'当地时间'},
+ ja:{air:'放送休止中',onAir:'放送中',local:'現地時刻',weather:'現地の天気',allow:'位置情報を許可',weatherHint:'お近くの天気',now:'再生中',genre:'現在の音楽ジャンル',rotation:'ライブ音楽セレクション',live:'ライブラジオ',world:'24時間 · 世界中で',frequency:'FREQUENCY',tune:'聴く',volume:'音量',dj:'DJボイス',footer1:'いい音楽。いい周波数。',footer2:'夜を楽しむ人のために。',ready:'接続準備完了',connecting:'接続中…',connected:'接続済み。音声を待っています…',playing:'ライブを再生中です。',retry:'もう一度押して再生してください。',stopped:'停止しました。',off:'現在ラジオは放送していません',wait:'ラジオの再開を待っています…',denied:'位置情報が無効です',noWeather:'データなし',location:'現在地',date:'現地時刻'},
+ ko:{air:'방송 종료',onAir:'방송 중',local:'현지 시간',weather:'현지 날씨',allow:'위치 허용',weatherHint:'내 주변 날씨',now:'현재 재생 중',genre:'현재 음악 장르',rotation:'라이브 음악 셀렉션',live:'라이브 라디오',world:'24시간 · 전 세계',frequency:'FREQUENCY',tune:'듣기',volume:'볼륨',dj:'DJ 음성',footer1:'좋은 음악. 좋은 주파수.',footer2:'밤을 즐기는 사람들을 위해.',ready:'연결 준비 완료',connecting:'연결 중…',connected:'연결됨. 오디오 대기 중…',playing:'실시간 방송을 듣고 있습니다.',retry:'다시 눌러 라디오를 들으세요.',stopped:'중지됨.',off:'현재 방송 중이 아닙니다',wait:'방송 재개 대기 중…',denied:'위치가 비활성화됨',noWeather:'데이터 없음',location:'현재 위치',date:'현지 시간'},
+ hi:{air:'प्रसारण बंद',onAir:'लाइव',local:'स्थानीय समय',weather:'स्थानीय मौसम',allow:'स्थान की अनुमति दें',weatherHint:'आपके पास का मौसम',now:'अभी चल रहा है',genre:'वर्तमान संगीत शैली',rotation:'लाइव संगीत चयन',live:'लाइव रेडियो',world:'24/7 · दुनिया भर में',frequency:'FREQUENCY',tune:'सुनें',volume:'आवाज़',dj:'डीजे की आवाज़',footer1:'अच्छा संगीत। अच्छी फ़्रीक्वेंसी।',footer2:'रात के शौकीनों के लिए।',ready:'कनेक्ट करने के लिए तैयार',connecting:'कनेक्ट हो रहा है…',connected:'कनेक्ट हो गया। ऑडियो की प्रतीक्षा…',playing:'आप लाइव सुन रहे हैं।',retry:'रेडियो सुनने के लिए फिर दबाएँ।',stopped:'रुक गया।',off:'रेडियो अभी प्रसारित नहीं हो रहा',wait:'रेडियो के लौटने की प्रतीक्षा…',denied:'स्थान बंद है',noWeather:'कोई डेटा नहीं',location:'आपका स्थान',date:'स्थानीय समय'}
+};
+const LANG_FALLBACK = I18N.en;
+
+let activeLanguage = 'en';
+function applyLanguage(code){
+  const d = I18N[code] || LANG_FALLBACK;
+  activeLanguage = code;
+  const set = (id,val) => { const el=$(id); if(el) el.textContent=val; };
+  set('air', d.air);
+  set('localClockLabel', d.local);
+  set('weatherLabel', d.weather);
+  set('genreLabel', d.genre);
+  set('genre', d.rotation);
+  set('liveLabel', d.live);
+  set('worldLabel', d.world);
+  set('tuneLabel', d.tune);
+  $('go').setAttribute('aria-label', d.tune || 'Play');
+  set('volumeLabel', d.volume);
+  set('djLabel', d.dj);
+  set('footerOne', d.footer1);
+  set('footerTwo', d.footer2);
+  if(!$('air').classList.contains('on')) set('air', d.air);
+  if(!$('localWeather').dataset.ready){
+    set('localWeather', d.allow);
+    set('weatherPlace', d.weatherHint);
+  }
+  if ($('status')) $('status').textContent = currentStatusKey ? (d[currentStatusKey] || LANG_FALLBACK[currentStatusKey] || '') : (d.ready || LANG_FALLBACK.ready);
+  document.documentElement.lang = code;
+  document.documentElement.dir = ['ar','ur','fa','he'].includes(code) ? 'rtl' : 'ltr';
+  document.title = 'After 8 · Live Radio';
+  try{localStorage.setItem('frequency-language',code);}catch{}
+  updateLocalDateTime();
+}
+let currentStatusKey = 'ready';
+function setStatus(key, fallbackText){
+  currentStatusKey = key || '';
+  const d = I18N[activeLanguage] || LANG_FALLBACK;
+  $('status').textContent = (key && (d[key] || LANG_FALLBACK[key])) || fallbackText || '';
+}
+(function initLanguage(){
+  const sel=$('languageSelect'); if(!sel) return;
+  for(const [code,name] of LANGS){const o=document.createElement('option');o.value=code;o.textContent=name;sel.appendChild(o);}
+  let saved=''; try{saved=localStorage.getItem('frequency-language')||'';}catch{}
+  const browser=(navigator.language||'en').split('-')[0];
+  const initial=LANGS.some(x=>x[0]===saved)?saved:(LANGS.some(x=>x[0]===browser)?browser:'en');
+  sel.value=initial;
+  sel.addEventListener('change',()=>applyLanguage(sel.value));
+  window.frequencyText = key => (I18N[activeLanguage]||LANG_FALLBACK)[key] || LANG_FALLBACK[key] || key;
+  applyLanguage(initial);
+})();
+
+
+
+// Listener-local clock and weather. Location is requested only after the listener taps Allow.
+function updateLocalDateTime(){
+  const clock = $('localClock'), date = $('localDate');
+  if (!clock || !date) return;
+  const locale = activeLanguage || navigator.language || 'en';
+  const now = new Date();
+  try {
+    clock.textContent = new Intl.DateTimeFormat(locale,{hour:'2-digit',minute:'2-digit'}).format(now);
+    date.textContent = new Intl.DateTimeFormat(locale,{weekday:'short',day:'numeric',month:'short'}).format(now);
+  } catch {
+    clock.textContent = new Intl.DateTimeFormat(undefined,{hour:'2-digit',minute:'2-digit'}).format(now);
+    date.textContent = new Intl.DateTimeFormat(undefined,{weekday:'short',day:'numeric',month:'short'}).format(now);
+  }
+}
+(function localContext(){
+  updateLocalDateTime(); setInterval(updateLocalDateTime, 15000);
+  const weather = $('localWeather'), place = $('weatherPlace');
+  const d = () => I18N[activeLanguage] || LANG_FALLBACK;
+  if (!navigator.geolocation){ weather.textContent = d().denied; place.textContent = d().weatherHint; return; }
+  place.textContent = d().weatherHint;
+  navigator.geolocation.getCurrentPosition(async pos => {
+    try {
+      const {latitude,longitude} = pos.coords;
+      const [forecast, geo] = await Promise.all([
+        fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,weather_code&timezone=auto`).then(r=>r.json()),
+        fetch(`https://geocoding-api.open-meteo.com/v1/reverse?latitude=${latitude}&longitude=${longitude}&language=${encodeURIComponent(activeLanguage)}&format=json`).then(r=>r.json()).catch(()=>null)
+      ]);
+      const current = forecast.current;
+      const weatherLabels = {
+        bg:['Ясно','Предимно ясно','Частично облачно','Облачно','Мъгла','Мъгла','Ръмеж','Ръмеж','Ръмеж','Дъжд','Дъжд','Силен дъжд','Сняг','Сняг','Силен сняг','Валежи','Валежи','Силни валежи','Гръмотевици','Гръмотевици','Гръмотевици'],
+        en:['Clear','Mainly clear','Partly cloudy','Cloudy','Fog','Fog','Drizzle','Drizzle','Drizzle','Rain','Rain','Heavy rain','Snow','Snow','Heavy snow','Showers','Showers','Heavy showers','Thunderstorm','Thunderstorm','Thunderstorm'],
+        de:['Klar','Überwiegend klar','Teilweise bewölkt','Bewölkt','Nebel','Nebel','Nieselregen','Nieselregen','Nieselregen','Regen','Regen','Starker Regen','Schnee','Schnee','Starker Schnee','Schauer','Schauer','Starke Schauer','Gewitter','Gewitter','Gewitter'],
+        es:['Despejado','Mayormente despejado','Parcialmente nublado','Nublado','Niebla','Niebla','Llovizna','Llovizna','Llovizna','Lluvia','Lluvia','Lluvia fuerte','Nieve','Nieve','Nieve fuerte','Chubascos','Chubascos','Chubascos fuertes','Tormenta','Tormenta','Tormenta'],
+        fr:['Dégagé','Principalement dégagé','Partiellement nuageux','Nuageux','Brouillard','Brouillard','Bruine','Bruine','Bruine','Pluie','Pluie','Forte pluie','Neige','Neige','Forte neige','Averses','Averses','Fortes averses','Orage','Orage','Orage'],
+        it:['Sereno','Prevalentemente sereno','Parzialmente nuvoloso','Nuvoloso','Nebbia','Nebbia','Pioviggine','Pioviggine','Pioviggine','Pioggia','Pioggia','Pioggia forte','Neve','Neve','Neve forte','Rovesci','Rovesci','Rovesci forti','Temporale','Temporale','Temporale'],
+        pt:['Céu limpo','Predominantemente limpo','Parcialmente nublado','Nublado','Nevoeiro','Nevoeiro','Garoa','Garoa','Garoa','Chuva','Chuva','Chuva forte','Neve','Neve','Neve forte','Pancadas','Pancadas','Pancadas fortes','Trovoada','Trovoada','Trovoada'],
+        nl:['Helder','Overwegend helder','Half bewolkt','Bewolkt','Mist','Mist','Motregen','Motregen','Motregen','Regen','Regen','Zware regen','Sneeuw','Sneeuw','Zware sneeuw','Buien','Buien','Zware buien','Onweer','Onweer','Onweer'],
+        pl:['Bezchmurnie','Przeważnie bezchmurnie','Częściowe zachmurzenie','Pochmurno','Mgła','Mgła','Mżawka','Mżawka','Mżawka','Deszcz','Deszcz','Silny deszcz','Śnieg','Śnieg','Silny śnieg','Przelotne opady','Przelotne opady','Silne opady','Burza','Burza','Burza'],
+        ru:['Ясно','Преимущественно ясно','Переменная облачность','Облачно','Туман','Туман','Морось','Морось','Морось','Дождь','Дождь','Сильный дождь','Снег','Снег','Сильный снег','Ливни','Ливни','Сильные ливни','Гроза','Гроза','Гроза']
+      };
+      const codes = [0,1,2,3,45,48,51,53,55,61,63,65,71,73,75,80,81,82,95,96,99];
+      const index = codes.indexOf(current.weather_code);
+      const labels = weatherLabels[activeLanguage] || weatherLabels.en;
+      weather.textContent = `${Math.round(current.temperature_2m)}°C · ${labels[index] || labels[0]}`;
+      weather.dataset.ready = '1';
+      const result = geo && geo.results && geo.results[0];
+      place.textContent = result ? [result.name,result.admin1].filter(Boolean).join(', ') : d().location;
+      place.dataset.ready = '1';
+    } catch { weather.textContent = d().noWeather; place.textContent = d().weatherHint; }
+  }, () => { weather.textContent = d().denied; place.textContent = d().weatherHint; }, {timeout:10000,maximumAge:600000});
+})();
+
+
 let actx = null, analyser = null;
 const player = {paused:true};       // the background reads this to decide when to pulse on its own
 const PEER_OPTS = window.PEER_OPTS || {};
-const [stationId, packed] = decodeURIComponent(location.hash.slice(1)).split('~');
+const stationId = 'ai-radio-4716'; // fixed PeerJS station ID from the user's live radio URL
 let relay = [];
-try { if (packed) relay = JSON.parse(decodeURIComponent(escape(atob(packed.replace(/-/g,'+').replace(/_/g,'/'))))); } catch {}
 const STUN = [{urls:'stun:stun.l.google.com:19302'}, {urls:'stun:global.stun.twilio.com:3478'}];
 function peerOpts(){ const o = {...PEER_OPTS}; if (!o.config) o.config = {iceServers:[...STUN, ...relay]}; return o; }
 const audio = $('audio');
 let peer = null, conn = null, tuned = false, retryTimer = 0, slowTimer = 0, streamSrc = null;
 const PLAY = 'M8 5v14l11-7z', STOP = 'M7 7h10v10H7z';
+
+// Real-time audio spectrum: the bars follow the incoming broadcast, not a timer animation.
+const EQ_BANDS = 28;
+const eqLevels = new Float32Array(EQ_BANDS);
+let eqBytes = null;
+function sampleBroadcastSpectrum(){
+  if (analyser && actx && actx.state === 'running') {
+    if (!eqBytes || eqBytes.length !== analyser.frequencyBinCount) {
+      eqBytes = new Uint8Array(analyser.frequencyBinCount);
+    }
+    analyser.getByteFrequencyData(eqBytes);
+    for (let i=0; i<EQ_BANDS; i++) {
+      const loHz = 35 * Math.pow(9000/35, i/EQ_BANDS);
+      const hiHz = 35 * Math.pow(9000/35, (i+1)/EQ_BANDS);
+      const lo = Math.max(1, Math.floor(loHz/(actx.sampleRate/2)*eqBytes.length));
+      const hi = Math.min(eqBytes.length-1, Math.max(lo+1, Math.ceil(hiHz/(actx.sampleRate/2)*eqBytes.length)));
+      let sum=0, peak=0, count=0;
+      for(let j=lo;j<=hi;j++){const v=eqBytes[j]/255;sum+=v;if(v>peak)peak=v;count++;}
+      const avg=count?sum/count:0;
+      const target=Math.pow(Math.min(1,avg*.72+peak*.52),.82);
+      eqLevels[i]+=(target-eqLevels[i])*(target>eqLevels[i]?.62:.19);
+    }
+  } else {
+    for(let i=0;i<EQ_BANDS;i++) eqLevels[i]*=.94;
+  }
+  window.__after8Spectrum=Array.from(eqLevels);
+  requestAnimationFrame(sampleBroadcastSpectrum);
+}
+requestAnimationFrame(sampleBroadcastSpectrum);
+
 const say = s => { $('status').textContent = s; };
 const sdp = s => s.replace(/a=fmtp:(\d+) ([^\r\n]*useinbandfec=1[^\r\n]*)/g,
   (m, pt, rest) => /stereo=1/.test(rest) ? m : `a=fmtp:${pt} ${rest};stereo=1;sprop-stereo=1;maxaveragebitrate=128000`);
@@ -70,35 +632,53 @@ function speak(text){
   }
 }
 function onData(m){
-  if (m.t === 'hello'){ $('title').textContent = m.name; document.title = m.name; }
+  if (m.t === 'hello'){ $('title').textContent = 'AFTER 8'; document.title = 'After 8 · Live Radio'; }
   else if (m.t === 'now'){
-    $('now').textContent = m.title === '…' ? 'The DJ is on the mic' : m.title;
-    $('title').textContent = m.name; document.title = m.name;
+    // Track title intentionally hidden on the listener interface.
+    $('title').textContent = 'AFTER 8'; document.title = 'After 8 · Live Radio';
   }
-  else if (m.t === 'cap') $('say').textContent = '🎙️ ' + m.text;
+  else if (m.t === 'schedule' || m.t === 'nextProgram'){
+    const name = String(m.program || m.name || m.title || 'Следващата програма ще бъде обявена скоро.');
+    const time = String(m.time || m.start || 'Очаквай скоро подробности за програмата на After 8.');
+    window.after9NextProgramme = {name, time};
+    const nameEl = document.getElementById('nextProgrammeName');
+    const timeEl = document.getElementById('nextProgrammeTime');
+    if(nameEl) nameEl.textContent = name;
+    if(timeEl) timeEl.textContent = time;
+  }
+  else if (m.t === 'genre') $('genre').textContent = String(m.genre || m.text || 'LIVE MUSIC ROTATION').toUpperCase();
+  else if (m.t === 'cap') { /* DJ captions are intentionally hidden. */ }
   else if (m.t === 'speak') speak(m.text);
-  else if (m.t === 'full'){ say('The station is full right now. Try again in a few minutes.'); untune(); }
+  else if (m.t === 'full'){ say('Всички места за слушатели са заети. Опитай отново след малко.'); untune(); }
   else if (m.t === 'off') offAir();
 }
 function attach(stream){
   audio.srcObject = stream;
   audio.volume = $('vol').value / 100;
-  audio.play().then(() => say('Listening live.')).catch(() => say('Press the button again to hear the radio.'));
-  try { if (streamSrc) streamSrc.disconnect(); streamSrc = actx.createMediaStreamSource(stream); streamSrc.connect(analyser); } catch {}
-  $('air').textContent = 'ON AIR'; $('air').className = 'on';
+  audio.play().then(() => setStatus('playing')).catch(() => setStatus('retry'));
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    analyser = analyser || Object.assign(actx.createAnalyser(), {fftSize:2048, smoothingTimeConstant:.78, minDecibels:-88, maxDecibels:-18});
+    if (actx.state === 'suspended') actx.resume().catch(()=>{});
+    if (streamSrc) streamSrc.disconnect();
+    streamSrc = actx.createMediaStreamSource(stream);
+    streamSrc.connect(analyser);
+  } catch (error) { console.warn('After 8 spectrum analyser unavailable:', error); }
+  $('air').textContent = (I18N[activeLanguage] || LANG_FALLBACK).onAir || 'ON AIR';
+  $('air').className = 'on';
 }
 function connect(){
   clearTimeout(retryTimer);
   try { peer?.destroy(); } catch {}
-  if (!stationId) return say('This link does not name a station.');
-  say('Connecting…');
+  if (!stationId) return say('Липсва идентификатор на радиото.');
+  setStatus('connecting');
   peer = new Peer(peerOpts());
   clearTimeout(slowTimer);
-  slowTimer = setTimeout(() => { if (tuned && !audio.srcObject) say('Still connecting… If you are on mobile data or a different network, the station may need relay servers set up.'); }, 20000);
+  slowTimer = setTimeout(() => { if (tuned && !audio.srcObject) say('Все още се свързва… Възможно е мрежата да изисква TURN relay сървър.'); }, 20000);
   peer.on('call', call => { call.answer(undefined, {sdpTransform:sdp}); call.on('stream', attach); });
   peer.on('open', () => {
     conn = peer.connect(stationId, {reliable:true});
-    conn.on('open', () => say('Connected. Waiting for sound…'));
+    conn.on('open', () => setStatus('connected'));
     conn.on('data', onData);
     conn.on('close', offAir);
   });
@@ -109,158 +689,191 @@ function connect(){
 }
 function offAir(){
   if (!tuned) return;
-  $('air').textContent = 'OFF AIR'; $('air').className = '';
-  $('now').textContent = 'The station is off air';
-  say('Waiting for the station to come back…');
+  $('air').textContent = (I18N[activeLanguage] || LANG_FALLBACK).air; $('air').className = '';
+  audio.pause(); audio.srcObject = null;
+  try { streamSrc?.disconnect(); } catch {} streamSrc = null;
+  say('Изчакване радиото да се върне…');
   clearTimeout(retryTimer); retryTimer = setTimeout(connect, 5000);
 }
 function untune(){
   tuned = false; clearTimeout(retryTimer);
   try { peer?.destroy(); } catch {} peer = null;
   audio.pause(); audio.srcObject = null; window.speechSynthesis?.cancel();
-  $('goicon').setAttribute('d', PLAY); $('go').setAttribute('aria-label', 'Listen live');
-  $('air').textContent = 'OFF AIR'; $('air').className = '';
+  try { streamSrc?.disconnect(); } catch {} streamSrc = null;
+  $('goicon').setAttribute('d', PLAY); $('go').setAttribute('aria-label', (window.frequencyText && window.frequencyText('tune')) || 'Play');
+  $('air').textContent = (I18N[activeLanguage] || LANG_FALLBACK).air; $('air').className = '';
 }
 $('go').onclick = () => {
-  if (tuned){ untune(); say('Stopped.'); return; }
+  if (tuned){ untune(); setStatus('stopped'); return; }
   tuned = true;
   try {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-    analyser = analyser || Object.assign(actx.createAnalyser(), {fftSize:512, smoothingTimeConstant:.72});
+    analyser = analyser || Object.assign(actx.createAnalyser(), {fftSize:2048, smoothingTimeConstant:.78, minDecibels:-88, maxDecibels:-18});
     actx.resume();
   } catch {}
   try { speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch {} // wakes up speech on phones
-  $('goicon').setAttribute('d', STOP); $('go').setAttribute('aria-label', 'Stop listening');
+  $('goicon').setAttribute('d', STOP); $('go').setAttribute('aria-label', (window.frequencyText && window.frequencyText('stopped')) || 'Stop');
   connect();
 };
 $('vol').oninput = () => { audio.volume = $('vol').value / 100; };
-if (typeof Peer === 'undefined') say('Could not load the player. Check your internet connection and reload.');
-else if (!stationId) say('This link does not name a station.');
+if (typeof Peer === 'undefined') say('Плеърът не се зареди. Провери интернет връзката и презареди.');
+else setStatus('ready');
 
 (function(){
-  const cv = $('space'), c = cv.getContext('2d');
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let W = 0, H = 0, dpr = 1, stars = [], planets = [], bars = [], shoot = null;
-  const data = new Uint8Array(256);
-  const rnd = (a,b) => a + Math.random()*(b-a);
-  function layout(){
-    dpr = Math.min(devicePixelRatio || 1, 2);
-    W = innerWidth; H = innerHeight;
-    cv.width = W*dpr; cv.height = H*dpr;
-    stars = Array.from({length: Math.round(W*H/5500)}, () => ({x:rnd(0,W), y:rnd(0,H), r:rnd(.4,1.8), p:rnd(0,6.28), s:rnd(.6,2.2), z:rnd(.2,1)}));
-    // x, y as fractions of the screen, r as a fraction of the shorter side
-    const m = Math.min(W,H);
-    planets = [
-      {x:.86, y:.2,  r:.11*m+30, a:'#fff0c8', b:'#ff9a4d', ring:true, tilt:-.35, bob:0},
-      {x:.1,  y:.72, r:.085*m+22, a:'#9a6bff', b:'#3b1d8f', bands:true, bob:1.7},
-      {x:.7,  y:.88, r:.035*m+10, a:'#fff2f6', b:'#c46a97', bob:3.1},
-      {x:.17, y:.2, r:.05*m+12, a:'#ffe0b0', b:'#ff8a3d', bob:4.4},
-      {x:.5,  y:.5,  r:.02*m+5, a:'#ffffff', b:'#d98bb0', bob:5.2}];
-    const n = Math.max(14, Math.floor(H/16));
-    bars = Array.from({length:n}, () => 0);
-  }
-  addEventListener('resize', layout); layout();
-
-  function disc(x, y, r, a, b){
-    const g = c.createRadialGradient(x - r*.4, y - r*.4, r*.1, x, y, r);
-    g.addColorStop(0, a); g.addColorStop(1, b);
-    c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fill();
-  }
-  function planet(P, t){
-    const x = P.x*W, y = P.y*H + (calm ? 0 : Math.sin(t*.0003 + P.bob)*8), r = P.r;
-    c.save();
-    if (P.ring){
-      c.save(); c.translate(x,y); c.rotate(P.tilt); c.scale(1,.28);
-      c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = r*.16; c.beginPath(); c.arc(0,0,r*1.7,0,6.2832); c.stroke();
-      c.strokeStyle = 'rgba(255,220,240,.35)'; c.lineWidth = r*.08; c.beginPath(); c.arc(0,0,r*2.05,0,6.2832); c.stroke();
-      c.restore();
-    }
-    disc(x, y, r, P.a, P.b);
-    if (P.bands){
-      c.save(); c.beginPath(); c.arc(x,y,r,0,6.2832); c.clip();
-      c.fillStyle = 'rgba(255,255,255,.14)';
-      for (let i=-2;i<=2;i++) c.fillRect(x-r, y + i*r*.36 - r*.07, r*2, r*.13);
-      c.restore();
-    }
-    // night side
-    c.save(); c.beginPath(); c.arc(x,y,r,0,6.2832); c.clip();
-    const sh = c.createRadialGradient(x - r*.6, y - r*.6, r*.9, x + r*.3, y + r*.3, r*1.5);
-    sh.addColorStop(0, 'rgba(60,0,80,0)'); sh.addColorStop(1, 'rgba(60,0,80,.32)');
-    c.fillStyle = sh; c.fillRect(x-r, y-r, r*2, r*2);
-    c.restore();
-    if (P.ring){ // front half of the ring
-      c.save(); c.translate(x,y); c.rotate(P.tilt); c.scale(1,.28);
-      c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = r*.16; c.beginPath(); c.arc(0,0,r*1.7,0,3.1416); c.stroke();
-      c.restore();
-    }
-    c.restore();
-  }
-
-  function levels(t){
-    let sum = 0;
-    const live = analyser && actx && actx.state === 'running';
-    if (live){ analyser.getByteFrequencyData(data); for (let i=0;i<data.length;i++) sum += data[i]; }
-    const talking = $('air').className === 'on' && player.paused;
-    const fake = !(sum > 600) && talking; // browser voices cannot be analysed, so fake a gentle pulse
-    const n = bars.length;
-    for (let i=0;i<n;i++){
-      let v = 0;
-      if (sum > 600){
-        // bottom bars are the bass, top bars the treble, spread on a curve
-        const f = 1 - i/(n-1);
-        const bin = Math.min(200, Math.floor(1 + Math.pow(f, 1.8)*190));
-        v = Math.pow(data[bin]/255, 1.25)*(.8 + f*.5);
-      } else if (fake){
-        const env = .5 + .5*Math.sin(t*.011 + Math.sin(t*.003)*3);
-        v = env*(.1 + .35*Math.abs(Math.sin(t*.004 + i*.9)))*Math.random()*1.4;
+  const cv = $('space'), c = cv.getContext('2d', {alpha:false});
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W=0,H=0,dpr=1,stars=[],clouds=[],dust=[],shoot=null,last=0;
+  const rnd=(a,b)=>a+Math.random()*(b-a);
+  function resize(){
+    dpr=Math.min(devicePixelRatio||1,2); W=innerWidth; H=innerHeight;
+    cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
+    cv.style.width=W+'px'; cv.style.height=H+'px';
+    stars=Array.from({length:Math.min(850,Math.floor(W*H/1700))},()=>({
+      x:rnd(0,W),y:rnd(0,H),r:rnd(.35,1.65),phase:rnd(0,6.28),
+      speed:rnd(.3,1.5),drift:rnd(-.045,.045),alpha:rnd(.25,.95)
+    }));
+    clouds=[
+      {x:.15,y:.24,r:.44,h:275,a:.23,dx:.006,dy:.003},
+      {x:.78,y:.19,r:.40,h:215,a:.22,dx:-.004,dy:.004},
+      {x:.56,y:.73,r:.53,h:290,a:.20,dx:.003,dy:-.003},
+      {x:.05,y:.82,r:.34,h:195,a:.16,dx:.004,dy:-.002},
+      {x:.92,y:.76,r:.36,h:325,a:.17,dx:-.003,dy:-.004},
+      {x:.40,y:.42,r:.29,h:245,a:.13,dx:-.002,dy:.002}
+    ];
+    dust=[];
+    for(let g=0;g<3;g++){
+      const cx=rnd(.15,.85)*W, cy=rnd(.12,.88)*H, arms=2+g;
+      const count=Math.floor(W*H/1900);
+      for(let i=0;i<count;i++){
+        const arm=i%arms, radius=Math.pow(Math.random(),.62)*Math.min(W,H)*.27;
+        const angle=arm*Math.PI*2/arms+radius*.027+rnd(-.22,.22);
+        dust.push({cx,cy,angle,radius,size:rnd(.35,1.2),h:[190,265,315][g],phase:rnd(0,6.28)});
       }
-      bars[i] += (v - bars[i]) * (v > bars[i] ? .6 : .12);
     }
   }
+  addEventListener('resize',resize,{passive:true}); resize();
 
+  function nebula(x,y,r,h,alpha,t){
+    const pulse=1+Math.sin(t*.00008+x*.01)*.035;
+    const R=r*pulse, g=c.createRadialGradient(x,y,0,x,y,R);
+    g.addColorStop(0,`hsla(${h},95%,66%,${alpha})`);
+    g.addColorStop(.22,`hsla(${h+18},90%,48%,${alpha*.62})`);
+    g.addColorStop(.52,`hsla(${h-22},85%,30%,${alpha*.27})`);
+    g.addColorStop(1,`hsla(${h},80%,18%,0)`);
+    c.fillStyle=g;c.fillRect(x-R,y-R,R*2,R*2);
+  }
   function frame(t){
-    c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,W,H);
-    // stars
-    for (const s of stars){
-      if (!calm){ s.y += s.z*.06; if (s.y > H+2){ s.y = -2; s.x = rnd(0,W); } }
-      const a = calm ? .8 : .45 + .55*Math.abs(Math.sin(t*.001*s.s + s.p));
-      c.globalAlpha = a; c.fillStyle = '#fff';
-      c.beginPath(); c.arc(s.x, s.y, s.r, 0, 6.2832); c.fill();
-      if (s.r > 1.5){ c.globalAlpha = a*.4; c.fillRect(s.x-s.r*3, s.y-.4, s.r*6, .8); c.fillRect(s.x-.4, s.y-s.r*3, .8, s.r*6); }
+    const dt=Math.min(40,t-last||16); last=t;
+    c.setTransform(dpr,0,0,dpr,0,0);
+    const bg=c.createLinearGradient(0,0,W,H);
+    bg.addColorStop(0,'#030716');bg.addColorStop(.48,'#07051a');bg.addColorStop(1,'#020611');
+    c.fillStyle=bg;c.fillRect(0,0,W,H);
+    c.globalCompositeOperation='screen';
+    // Deep, layered nebula clouds drifting slowly across the whole page.
+    for(const n of clouds){
+      if(!reduced){n.x+=n.dx*dt*.00012;n.y+=n.dy*dt*.00012;
+        if(n.x<-.2)n.x=1.2;if(n.x>1.2)n.x=-.2;
+        if(n.y<-.2)n.y=1.2;if(n.y>1.2)n.y=-.2;}
+      const x=n.x*W,y=n.y*H,r=n.r*Math.max(W,H);
+      nebula(x,y,r,n.h,n.a,t);
+      nebula(x-r*.22,y+r*.13,r*.48,n.h+28,n.a*.56,t);
+      nebula(x+r*.18,y-r*.17,r*.34,n.h-32,n.a*.45,t);
     }
-    // shooting star
-    if (!calm){
-      if (!shoot && Math.random() < .003) shoot = {x:rnd(0,W*.8), y:rnd(0,H*.4), l:0};
-      if (shoot){
-        shoot.l += 14; const dx = shoot.l, dy = shoot.l*.45;
-        c.globalAlpha = Math.max(0, 1 - shoot.l/260);
-        c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath();
-        c.moveTo(shoot.x + dx, shoot.y + dy); c.lineTo(shoot.x + dx - 90, shoot.y + dy - 40); c.stroke();
-        if (shoot.l > 260) shoot = null;
+    // Slow spiral galaxies made of tiny luminous dust particles.
+    for(const p of dust){
+      const a=p.angle+(reduced?0:t*.000018);
+      const x=p.cx+Math.cos(a)*p.radius, y=p.cy+Math.sin(a)*p.radius*.55;
+      const tw=.55+.45*Math.sin(t*.001+p.phase);
+      c.globalAlpha=.16+tw*.38;c.fillStyle=`hsl(${p.h},95%,${65+tw*20}%)`;
+      c.beginPath();c.arc(x,y,p.size,0,Math.PI*2);c.fill();
+    }
+    // Fine stars with occasional glints.
+    for(const s of stars){
+      if(!reduced){s.y+=s.speed*.012*dt;s.x+=s.drift*dt;
+        if(s.y>H+3){s.y=-3;s.x=rnd(0,W);}if(s.x<0)s.x=W;if(s.x>W)s.x=0;}
+      const tw=.45+.55*(.5+.5*Math.sin(t*.001*s.speed+s.phase));
+      c.globalAlpha=s.alpha*tw;c.fillStyle='#f7f7ff';
+      c.beginPath();c.arc(s.x,s.y,s.r,0,Math.PI*2);c.fill();
+      if(s.r>1.35&&tw>.86){
+        c.globalAlpha=tw*.42;c.strokeStyle='#c9e8ff';c.lineWidth=.55;
+        c.beginPath();c.moveTo(s.x-4,s.y);c.lineTo(s.x+4,s.y);
+        c.moveTo(s.x,s.y-4);c.lineTo(s.x,s.y+4);c.stroke();
       }
     }
-    c.globalAlpha = 1;
-    for (const P of planets) planet(P, t);
-    // equalizer: one column of bars on each side, growing inward from the screen edge
-    levels(t);
-    const n = bars.length, gap = 4, bh = (H - gap*(n+1))/n;
-    const maxW = Math.max(70, Math.min(340, (W - 640)/2 - 10));
-    c.shadowColor = '#fff'; c.shadowBlur = 12;
-    for (let i=0;i<n;i++){
-      const w = 6 + bars[i]*maxW, y = gap + i*(bh+gap);
-      for (const side of [0,1]){
-        const x0 = side ? W : 0, x1 = side ? W - w : w;
-        const g = c.createLinearGradient(x0, 0, x1, 0);
-        g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(1, 'rgba(255,45,149,.9)');
-        c.fillStyle = g;
-        c.beginPath(); c.roundRect(Math.min(x0,x1), y, w, bh, bh/2); c.fill();
+    // Rare shooting stars crossing the sky.
+    if(!reduced){
+      if(!shoot&&Math.random()<.0018)shoot={x:rnd(0,W*.78),y:rnd(0,H*.48),vx:rnd(7,11),life:0,len:rnd(85,145)};
+      if(shoot){
+        shoot.life+=dt;shoot.x+=shoot.vx*dt*.06;shoot.y+=shoot.vx*dt*.035;
+        const fade=Math.max(0,1-shoot.life/850);
+        const tail=c.createLinearGradient(shoot.x,shoot.y,shoot.x-shoot.len,shoot.y-shoot.len*.48);
+        tail.addColorStop(0,`rgba(255,255,255,${fade})`);tail.addColorStop(1,'rgba(120,190,255,0)');
+        c.globalAlpha=fade;c.strokeStyle=tail;c.lineWidth=1.8;c.beginPath();
+        c.moveTo(shoot.x,shoot.y);c.lineTo(shoot.x-shoot.len,shoot.y-shoot.len*.48);c.stroke();
+        c.globalAlpha=fade;c.fillStyle='#fff';c.beginPath();c.arc(shoot.x,shoot.y,2,0,Math.PI*2);c.fill();
+        if(shoot.life>850)shoot=null;
       }
     }
-    c.shadowBlur = 0;
+    c.globalAlpha=1;c.globalCompositeOperation='source-over';
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
 })();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
 </script>
+
+<script>
+let frequencyInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  frequencyInstallPrompt = event;
+  const btn = document.getElementById('installApp');
+  if (btn) btn.style.display = 'inline-block';
+});
+document.getElementById('installApp')?.addEventListener('click', async () => {
+  if (!frequencyInstallPrompt) return;
+  frequencyInstallPrompt.prompt();
+  await frequencyInstallPrompt.userChoice;
+  frequencyInstallPrompt = null;
+  document.getElementById('installApp').style.display = 'none';
+});
+</script>
+
+
+<script>
+(()=>{
+ const $=id=>document.getElementById(id);
+ const menu=$('menuDrawer'),menuBtn=$('menuButton'),panel=$('featurePanel');
+ menuBtn?.addEventListener('click',()=>{menu.hidden=!menu.hidden;});
+ const panelCopy={
+  schedule:'<strong>NEXT PROGRAMME</strong><p id="nextProgrammeName">Следващата програма ще бъде обявена скоро.</p><small id="nextProgrammeTime">Очаквай скоро подробности за програмата на After 8.</small>',
+  about:'<strong>ABOUT AFTER 8</strong><p>After 8 е радио проект, създаден с любов към електронната музика и нощната клубна култура.</p><p><b>Създателите</b><br>Информацията за екипа и създателите на After 8 ще бъде добавена тук.</p>',
+  share:'Share After 8 with your friends: '+location.href
+ };
+ document.querySelectorAll('[data-panel]').forEach(btn=>btn.addEventListener('click',()=>{
+  const key=btn.dataset.panel;
+  if(key==='schedule'||key==='about') panel.innerHTML=panelCopy[key]||'After 8';
+  else panel.textContent=panelCopy[key]||'After 8';
+  panel.hidden=false;menu.hidden=true;
+  if(key==='share'&&navigator.share)navigator.share({title:'After 8 Live Radio',url:location.href}).catch(()=>{});
+ }));
+ panel?.addEventListener('click',()=>panel.hidden=true);
+ $('vol')?.addEventListener('input',()=>{$('volumeValue').textContent=$('vol').value+'%';});
+ const eq=[...document.querySelectorAll('#heroEq span')];
+ function paintEq(){
+  const levels=window.__after8Spectrum;
+  eq.forEach((bar,i)=>{
+   const level=levels&&levels.length ? (levels[i]||0) : 0;
+   bar.style.height=Math.max(3,Math.round(4+level*96))+'%';
+   bar.style.opacity=String(.48+level*.52);
+  });
+  requestAnimationFrame(paintEq);
+ }
+ paintEq();
+})();
+</script>
+
 </body>
 </html>
